@@ -66,20 +66,26 @@ flowchart TD
 ## Dependensi (desktop)
 
 - Qt6 (`Widgets`, opsional `DBus`)
-- CMake + compiler C++
+- CMake + compiler C++ (GCC/Clang)
 - **Audacious** (backend playback, terpisah dari repo ini)
 - `audtool` (biasanya paket/plugin Audacious; dipakai untuk kontrol backend)
 
 Contoh instalasi (sesuaikan distro):
-- Debian/Ubuntu: `sudo apt install audacious audacious-plugins cmake qt6-base-dev`
-- Fedora: `sudo dnf install audacious audacious-plugins cmake qt6-qtbase-devel`
-- Arch: `sudo pacman -S audacious audacious-plugins cmake qt6-base`
+- Debian/Ubuntu: `sudo apt install audacious audacious-plugins build-essential cmake qt6-base-dev qt6-base-dev-tools libgl1-mesa-dev`
+- Fedora: `sudo dnf install audacious audacious-plugins cmake gcc-c++ qt6-qtbase-devel`
+- Arch: `sudo pacman -S audacious audacious-plugins base-devel cmake qt6-base`
 
 ## Cara build (ringkas)
 
 ```bash
-cmake -S desktop -B /tmp/sony-desktop-build -DCMAKE_BUILD_TYPE=Release
-cmake --build /tmp/sony-desktop-build -j4
+cmake -S desktop -B build-desktop -DCMAKE_BUILD_TYPE=Release
+cmake --build build-desktop -j$(nproc)
+```
+
+## Jalankan
+
+```bash
+./build-desktop/sony-music-desktop
 ```
 
 Override sumber resource (opsional):

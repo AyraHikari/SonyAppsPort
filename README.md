@@ -1,23 +1,14 @@
 > **Notice:** Project ini masih mungkin memiliki bug dan fitur yang belum selesai. Status fitur yang sudah/belum diimplementasikan bisa dilihat di dokumentasi per bagian (Feature Comparison Table).
 
-# Sony Apps Port
+# Sony Music Desktop (Port)
 
-Port/modifikasi aplikasi Sony agar bisa dipasang di perangkat non-Sony ROM.
+Port desktop Sony Music (Qt6/C++) berbasis sumber aset Sony Music dari repo ini (`SonyMusic/res`).
 
-## Isi repository
+- Backend playback desktop saat ini menggunakan **Audacious** (integrasi via `audtool`/MPRIS).
+- Dokumentasi utama desktop: [`desktop/README.md`](desktop/README.md)
+- Dokumentasi per bagian (BAG 1-9 + luar BAG): [`desktop/docs/`](desktop/docs/)
 
-- **SonyMusic** — sumber decompile/apktool dari Sony Music (`versionName 9.4.10.A.0.22`, `versionCode 19480598`, targetSdk 31, minSdk 17).
-- **SonyLauncher** — sumber decompile/apktool dari Sony Launcher.
-- **Modules/SonyLauncher** — modul installer (Magisk/module style).
-- **desktop/** — port desktop Sony Music (Qt6/C++), memakai sumber aset dari `SonyMusic/res` repo ini. Backend playback desktop saat ini menggunakan **Audacious** (integrasi via `audtool`/MPRIS sesuai dukungan build).
-
-## Desktop Port (Sony Music)
-
-Dokumentasi utama desktop: [`desktop/README.md`](desktop/README.md)
-
-Dokumentasi per bagian (BAG 1-9 + luar BAG): [`desktop/docs/`](desktop/docs/)
-
-### Diagram build desktop (garis besar)
+## Diagram build desktop (garis besar)
 
 ```mermaid
 flowchart TD
@@ -32,7 +23,7 @@ flowchart TD
     G --> J[Assets/Model/Common\nAssetManager -> SonyMusic/res]
 ```
 
-### Screenshot desktop
+## Screenshot desktop
 
 > Screenshot dari aplikasi desktop yang sedang berjalan.
 
@@ -44,43 +35,46 @@ flowchart TD
 
 #### Screenshot lainnya
 
-<table>
-  <tr>
-    <td align="center"><img src="desktop/docs/screenshots/Landing%20Page.png" alt="Landing Page" width="220"><br><sub>Landing (BAG 1)</sub></td>
-    <td align="center"><img src="desktop/docs/screenshots/Library.png" alt="Library" width="220"><br><sub>Library (BAG 2)</sub></td>
-    <td align="center"><img src="desktop/docs/screenshots/Search.png" alt="Search" width="220"><br><sub>Search (BAG 3)</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="desktop/docs/screenshots/Play%20queue.png" alt="Play queue" width="220"><br><sub>Queue (BAG 4)</sub></td>
-    <td align="center"><img src="desktop/docs/screenshots/Player.png" alt="Player" width="220"><br><sub>Player (BAG 5)</sub></td>
-    <td align="center"><img src="desktop/docs/screenshots/Settings.png" alt="Settings" width="220"><br><sub>Settings</sub></td>
-  </tr>
-</table>
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="desktop/docs/screenshots/Landing%20Page.png" alt="Landing Page" width="220"><br><sub>Landing (BAG 1)</sub></td>
+      <td align="center"><img src="desktop/docs/screenshots/Library.png" alt="Library" width="220"><br><sub>Library (BAG 2)</sub></td>
+      <td align="center"><img src="desktop/docs/screenshots/Search.png" alt="Search" width="220"><br><sub>Search (BAG 3)</sub></td>
+    </tr>
+    <tr>
+      <td align="center"><img src="desktop/docs/screenshots/Play%20queue.png" alt="Play queue" width="220"><br><sub>Queue (BAG 4)</sub></td>
+      <td align="center"><img src="desktop/docs/screenshots/Player.png" alt="Player" width="220"><br><sub>Player (BAG 5)</sub></td>
+      <td align="center"><img src="desktop/docs/screenshots/Settings.png" alt="Settings" width="220"><br><sub>Settings</sub></td>
+    </tr>
+  </table>
+</div>
 
-## Download link
+## Build (Desktop)
 
-- [Download](https://www.pling.com/p/1545124/)
+### Dependensi
 
-## Source Code
+- Qt6 (`Widgets`, opsional `DBus`)
+- CMake + compiler C++ (GCC/Clang)
+- **Audacious** + `audtool` (backend playback, instalasi terpisah)
 
-- [Sony Music](https://github.com/AyraHikari/SonyApps/tree/main/SonyMusic)
-- [Sony Launcher](https://github.com/AyraHikari/SonyApps/tree/main/SonyLauncher)
+Contoh instalasi:
+- Debian/Ubuntu: `sudo apt install audacious audacious-plugins build-essential cmake qt6-base-dev qt6-base-dev-tools libgl1-mesa-dev`
+- Fedora: `sudo dnf install audacious audacious-plugins cmake gcc-c++ qt6-qtbase-devel`
+- Arch: `sudo pacman -S audacious audacious-plugins base-devel cmake qt6-base`
 
-## How to build (APK/apktool)
-
-```bash
-apktool b {target}
-```
-
-Contoh:
-
-```bash
-apktool b Weather
-```
-
-## How to build (Desktop)
+### Cara build
 
 ```bash
-cmake -S desktop -B /tmp/sony-desktop-build -DCMAKE_BUILD_TYPE=Release
-cmake --build /tmp/sony-desktop-build -j4
+cmake -S desktop -B build-desktop -DCMAKE_BUILD_TYPE=Release
+cmake --build build-desktop -j$(nproc)
 ```
+
+### Jalankan
+
+```bash
+./build-desktop/sony-music-desktop
+```
+
+> Catatan: resource default diambil dari `../SonyMusic/res` (relatif dari folder `desktop/`). Jika perlu override:
+> `cmake -S desktop -B build-desktop -DSONY_MUSIC_RES_DIR=/path/ke/SonyMusic/res`
