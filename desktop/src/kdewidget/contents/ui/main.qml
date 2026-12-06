@@ -189,7 +189,7 @@ PlasmoidItem {
         try {
             Qt.openUrlExternally("file:///home/antomay/.local/share/applications/com.sonyericsson.music.desktop");
         } catch (e1) {
-            try { Qt.openUrlExternally("file:///home/antomay/Projects/Sony-Music/desktop/com.sonyericsson.music.desktop"); } catch (e2) {}
+            try { Qt.openUrlExternally("file:///home/antomay/Projects/SonyAppsPort/desktop/com.sonyericsson.music.desktop"); } catch (e2) {}
         }
     }
 

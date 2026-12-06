@@ -48,8 +48,13 @@ add_executable(sony-music-desktop
 )
 
 target_include_directories(sony-music-desktop PRIVATE src)
+# Sumber aset: dekompilasi SonyMusic dari repo AppsPort ini (SonyMusic/res).
+# Override dengan -DSONY_MUSIC_RES_DIR=/path/ke/res bila perlu.
+if(NOT DEFINED SONY_MUSIC_RES_DIR)
+    set(SONY_MUSIC_RES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../SonyMusic/res")
+endif()
 target_compile_definitions(sony-music-desktop PRIVATE
-    SONY_MUSIC_RES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../res"
+    SONY_MUSIC_RES_DIR="${SONY_MUSIC_RES_DIR}"
 )
 target_link_libraries(sony-music-desktop PRIVATE Qt6::Widgets)
 
@@ -69,15 +74,15 @@ endif()
 install(TARGETS sony-music-desktop RUNTIME DESTINATION bin)
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/com.sonyericsson.music.desktop
         DESTINATION share/applications)
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../res/mipmap-hdpi/music_app_icon.png
+install(FILES ${SONY_MUSIC_RES_DIR}/mipmap-hdpi/music_app_icon.png
         DESTINATION share/icons/hicolor/72x72/apps
         RENAME com.sonyericsson.music.png)
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../res/mipmap-xhdpi/music_app_icon.png
+install(FILES ${SONY_MUSIC_RES_DIR}/mipmap-xhdpi/music_app_icon.png
         DESTINATION share/icons/hicolor/96x96/apps
         RENAME com.sonyericsson.music.png)
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../res/mipmap-xxhdpi/music_app_icon.png
+install(FILES ${SONY_MUSIC_RES_DIR}/mipmap-xxhdpi/music_app_icon.png
         DESTINATION share/icons/hicolor/144x144/apps
         RENAME com.sonyericsson.music.png)
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../res/mipmap-xxxhdpi/music_app_icon.png
+install(FILES ${SONY_MUSIC_RES_DIR}/mipmap-xxxhdpi/music_app_icon.png
         DESTINATION share/icons/hicolor/192x192/apps
         RENAME com.sonyericsson.music.png)

@@ -728,7 +728,13 @@ QString AssetManager::resourceRoot()
         return configured;
     }
 #endif
-    return QDir::cleanPath(QCoreApplication::applicationDirPath() + QStringLiteral("/../../res"));
+    // Fallback untuk layout repo AppsPort: desktop/build/... -> ../../SonyMusic/res
+    const QString appDir = QCoreApplication::applicationDirPath();
+    const QString appsPortRes = QDir::cleanPath(appDir + QStringLiteral("/../../SonyMusic/res"));
+    if (QDir(appsPortRes).exists()) {
+        return appsPortRes;
+    }
+    return QDir::cleanPath(appDir + QStringLiteral("/../../res"));
 }
 
 AssetManager::DeviceConfig AssetManager::defaultDeviceConfig()
