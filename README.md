@@ -34,18 +34,24 @@ flowchart LR
 
 #### MPRIS & Widget
 
-![MPRIS Widget](desktop/docs/screenshots/Mpris%20Widget.png)
+<p align="center">
+  <img src="desktop/docs/screenshots/Mpris%20Widget.png" alt="MPRIS Widget" width="700">
+</p>
 
 #### Screenshot lainnya
 
-| Bagian | Screenshot |
-|---|---|
-| Landing (BAG 1) | ![Landing Page](desktop/docs/screenshots/Landing%20Page.png) |
-| Library (BAG 2) | ![Library](desktop/docs/screenshots/Library.png) |
-| Search (BAG 3) | ![Search](desktop/docs/screenshots/Search.png) |
-| Queue (BAG 4) | ![Play queue](desktop/docs/screenshots/Play%20queue.png) |
-| Player (BAG 5) | ![Player](desktop/docs/screenshots/Player.png) |
-| Settings | ![Settings](desktop/docs/screenshots/Settings.png) |
+<table>
+  <tr>
+    <td align="center"><img src="desktop/docs/screenshots/Landing%20Page.png" alt="Landing Page" width="220"><br><sub>Landing (BAG 1)</sub></td>
+    <td align="center"><img src="desktop/docs/screenshots/Library.png" alt="Library" width="220"><br><sub>Library (BAG 2)</sub></td>
+    <td align="center"><img src="desktop/docs/screenshots/Search.png" alt="Search" width="220"><br><sub>Search (BAG 3)</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="desktop/docs/screenshots/Play%20queue.png" alt="Play queue" width="220"><br><sub>Queue (BAG 4)</sub></td>
+    <td align="center"><img src="desktop/docs/screenshots/Player.png" alt="Player" width="220"><br><sub>Player (BAG 5)</sub></td>
+    <td align="center"><img src="desktop/docs/screenshots/Settings.png" alt="Settings" width="220"><br><sub>Settings</sub></td>
+  </tr>
+</table>
 
 ## Download link
 
