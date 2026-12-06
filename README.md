@@ -20,12 +20,16 @@ Dokumentasi per bagian (BAG 1-9 + luar BAG): [`desktop/docs/`](desktop/docs/)
 ### Diagram build desktop (garis besar)
 
 ```mermaid
-flowchart LR
-    A[Repo AppsPort\nSonyMusic/res + source] --> B[CMake configure\nSONY_MUSIC_RES_DIR=../SonyMusic/res]
-    B --> C[Compile Qt6 C++\nsony-music-desktop]
-    D[desktop/src/*\nBAG 1-9 + luar BAG] --> C
-    C --> E[Binary\nsony-music-desktop]
-    E --> F[Runtime load assets\nSonyMusic/res]
+flowchart TD
+    A[SonyMusic AppsPort source\n../SonyMusic/res + apktool source] --> B[CMake configure\nSONY_MUSIC_RES_DIR=../SonyMusic/res]
+    C[desktop/src/main.cpp\nEntry point] --> D[Build C++/Qt6\nWidgets + optional DBus/MPRIS]
+    E[desktop/src/*\nBAG 1-9 + luar BAG] --> D
+    B --> D
+    D --> F[sony-music-desktop binary]
+    F --> G[MainWindow / Shell]
+    G --> H[UI Pages\nLanding, Library, Search, Queue, Player, Miniplayer, Settings]
+    G --> I[Backend\nPlaybackController + MPRIS/DBus + Audacious/audtool]
+    G --> J[Assets/Model/Common\nAssetManager -> SonyMusic/res]
 ```
 
 ### Screenshot desktop

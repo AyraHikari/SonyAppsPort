@@ -15,14 +15,16 @@ Project ini adalah port desktop (Qt/C++) yang memakai aset/sumber dari APK Sony 
 ## Diagram garis besar build desktop
 
 ```mermaid
-flowchart LR
-    A[Repo AppsPort\nSonyMusic/\n- apktool.yml\n- res/\n- smali/ AndroidManifest] --> B[CMake configure\nSONY_MUSIC_RES_DIR=../SonyMusic/res]
-    B --> C[Compile Qt6 C++\nsony-music-desktop]
-    D[desktop/src/*\nBAG 1-9 + luar BAG] --> C
-    E[desktop/CMakeLists.txt\nmain.cpp / desktop file] --> B
-    C --> F[Binary\nsony-music-desktop]
-    F --> G[Runtime load assets\nSONY_MUSIC_RES_DIR\n(ikon/drawable dari SonyMusic/res)]
-    F --> H[Optional MPRIS/DBus\njika Qt6::DBus tersedia]
+flowchart TD
+    A[SonyMusic AppsPort source\n../SonyMusic/res + apktool source] --> B[CMake configure\nSONY_MUSIC_RES_DIR=../SonyMusic/res]
+    C[desktop/src/main.cpp\nEntry point] --> D[Build C++/Qt6\nWidgets + optional DBus/MPRIS]
+    E[desktop/src/*\nBAG 1-9 + luar BAG] --> D
+    B --> D
+    D --> F[sony-music-desktop binary]
+    F --> G[MainWindow / Shell]
+    G --> H[UI Pages\nLanding, Library, Search, Queue, Player, Miniplayer, Settings]
+    G --> I[Backend\nPlaybackController + MPRIS/DBus + Audacious/audtool]
+    G --> J[Assets/Model/Common\nAssetManager -> SonyMusic/res]
 ```
 
 ## Peta bagian (BAG 1-9 + luar BAG)
