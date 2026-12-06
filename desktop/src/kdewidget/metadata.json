@@ -1,0 +1,22 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "org.sonymusic.desktop.widget",
+    "Name": "Sony Music",
+    "Description": "Desktop adaptation skeleton: Sony Music playback widget (MPRIS data source). Not APK parity; metadata is KDE-specific.",
+    "Version": "0.1.0",
+    "License": "TBD-VERIFY-PROVENANCE-BEFORE-DISTRIBUTION",
+    "Category": "Multimedia",
+    "EnabledByDefault": false,
+    "Authors": [
+      {
+        "Name": "Sony Music Linux Port (desktop adaptation)"
+      }
+    ]
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-MainScript": "ui/main.qml",
+  "X-Plasma-Provides": [
+    "org.kde.plasma.multimediacontrols"
+  ]
+}

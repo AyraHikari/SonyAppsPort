@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sony Music
+Exec=sony-music-desktop
+Icon=com.sonyericsson.music
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=com.sonyericsson.music
+Comment=Sony Music
