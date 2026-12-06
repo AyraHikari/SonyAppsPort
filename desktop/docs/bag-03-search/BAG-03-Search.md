@@ -5,23 +5,31 @@
 ## Tujuan
 Menyediakan UI pencarian lagu/konten di library.
 
+## Audit ringkas (kode QT)
+
+- **Class utama:** `SearchView` (`QWidget`).
+- **Input/model:** `setModel(LibraryModel*)` untuk sumber data pencarian.
+- **Perilaku utama:** filter query (`applyFilter`), mode input di-host di toolbar (`setInputHostedInToolbar`), simpan/restore query saat collapse/expand toolbar.
+- **Sinyal keluar:** `trackActivated`, `artistActivated`, `albumActivated`, `contextMenuRequested`.
+- **Wiring eksternal:** dipasang oleh `MainWindow`; perilaku expand/collapse search di toolbar diatur oleh `SearchToolbarHost` (BAG-06).
+
 ## File utama
 - `src/ui/search/SearchView.cpp`
 - `src/ui/search/SearchView.h`
 
-## Wiring
-- Dipasang oleh `MainWindow` sebagai halaman Search.
-- Mode toolbar search (expand/collapse, host input di toolbar) diatur `SearchToolbarHost` (BAG-06).
-- Hasil pencarian memakai data model library (luar BAG model).
-
 ## Diagram garis besar
 ```mermaid
-flowchart LR
-    A[MainWindow / BAG-06] --> B[SearchView]
-    B --> C[Search input + hasil]
-    C --> D[LibraryModel / data]
-    A --> E[SearchToolbarHost]
-    E --> B
+flowchart TD
+    MW[MainWindow / BAG-06 Shell] --> SV[SearchView]
+    STH[SearchToolbarHost] --> SV
+    LM[LibraryModel] --> SV
+
+    SV --> IN[Query input / filter]
+    SV --> RESL[Result list<br/>track / artist / album]
+
+    SV -->|trackActivated| MW
+    SV -->|artistActivated / albumActivated| MW
+    SV -->|contextMenuRequested| MW
 ```
 
 ## Dokumen terkait

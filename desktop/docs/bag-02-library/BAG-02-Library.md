@@ -5,27 +5,40 @@
 ## Tujuan
 Menampilkan konten library musik (tab/kategori, list/grid, folder) dan interaksi pilih track.
 
-## File utama
-- `src/ui/library/LibraryView.cpp/.h`
-- `src/ui/library/LibraryPager.cpp/.h`
-- `src/ui/library/FoldersView.cpp/.h`
+## Audit ringkas (kode QT)
 
-## Wiring
-- `MainWindow` membuat `LibraryPager`/view dan menghubungkannya ke model library.
-- `LibraryPager` memakai `LibraryCategoryModel`/`LibraryModel` untuk data.
-- Aksi toolbar library (sort/manage/save/dll) dikontrol oleh `LibraryToolbarActionsController` (BAG-06).
-- Aktivasi track diteruskan ke `PlaybackController` (BAG-09).
+- **Class utama:** `LibraryPager` (`QStackedWidget`), `LibraryView` (`QWidget`), `FoldersView` (`QWidget`).
+- **Model/data:** `LibraryPager`/`LibraryView` memakai `LibraryModel` dan `LibraryCategoryModel`; `FoldersView` memakai `LibraryModel`.
+- **LibraryPager (koordinator halaman library):** `setModel()`, `setPage()`, manage playlist (`enter/save/cancel`), grid mode, sort playlist dialog, shuffle all.
+- **LibraryView:** dukung grid/list, shuffle header, playlist manage mode, sinkronisasi check playlist.
+- **FoldersView:** rebuild daftar folder dari model, buka detail folder, emit aktivasi folder/track.
+- **Sinyal penting:** `pageChanged`, `trackActivated`, `manageModeChanged`, `gridModeChanged`, `shuffleAllRequested`, `folderActivated`.
+- **Wiring eksternal:** dipasang oleh `MainWindow`; aksi toolbar library dikontrol `LibraryToolbarActionsController`; track/folder action diteruskan ke playback/navigasi.
+
+## File utama
+- `src/ui/library/LibraryPager.cpp/.h`
+- `src/ui/library/LibraryView.cpp/.h`
+- `src/ui/library/FoldersView.cpp/.h`
 
 ## Diagram garis besar
 ```mermaid
-flowchart LR
-    A[MainWindow / BAG-06] --> B[LibraryPager]
-    B --> C[LibraryView]
-    B --> D[FoldersView]
-    B <--> E[LibraryCategoryModel / LibraryModel]
-    C --> F[AssetManager]
-    D --> F
-    C -->|track/folder activated| G[Playback / Navigation]
+flowchart TD
+    MW[MainWindow / BAG-06 Shell] --> LP[LibraryPager]
+    LP --> LV[LibraryView]
+    LP --> FV[FoldersView]
+    LTA[LibraryToolbarActionsController] --> LP
+
+    LM[LibraryModel] --> LP
+    LCM[LibraryCategoryModel] --> LP
+    LM --> FV
+
+    LV -->|trackActivated / shuffleAllRequested| MW
+    FV -->|folderActivated / trackActivated| MW
+    LP -->|pageChanged / manageModeChanged / gridModeChanged| MW
+
+    LV --> AM[AssetManager]
+    FV --> AM
+    AM --> RES[SonyMusic/res]
 ```
 
 ## Dokumen terkait

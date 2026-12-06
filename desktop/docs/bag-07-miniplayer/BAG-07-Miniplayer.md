@@ -5,22 +5,25 @@
 ## Tujuan
 Menampilkan kontrol pemutar ringkas (mini player).
 
+## Audit ringkas (kode QT)
+
+- **Class utama:** `MiniPlayer` (`QWidget`).
+- **Input/state:** `setTrackInfo()`, `setPlaying()`, `setProgress()`, `setControlsEnabled()`, `setBuffering()`, `showTimerBanner()`, `setTimerCountdown()`.
+- **Aksi user (signals):** `openPlayerRequested`, `playPauseRequested`, `nextRequested`, `previousRequested`, `timerCancelRequested`, `timerSettingRequested`.
+- **Wiring eksternal:** dikontrol oleh `PlaybackUiCoordinator` / shell; memakai play control widgets & aset.
+
 ## File utama
 - `src/ui/miniplayer/MiniPlayer.cpp`
 - `src/ui/miniplayer/MiniPlayer.h`
 
-## Wiring
-- Dibuat/diatur dari shell (`MainWindow`/coordinator).
-- Mendapat update state dari `PlaybackUiCoordinator` / `PlaybackController`.
-- Memakai aset kontrol dari `AssetManager`.
-
 ## Diagram garis besar
 ```mermaid
-flowchart LR
-    A[PlaybackController / BAG-09] --> B[PlaybackUiCoordinator / BAG-06]
-    B --> C[MiniPlayer]
-    C --> D[PlayControlWidgets / common]
-    D --> E[AssetManager]
+flowchart TD
+    PBC[PlaybackController / BAG-09] --> PUC[PlaybackUiCoordinator / BAG-06]
+    PUC --> MP[MiniPlayer]
+    MP --> CW[PlayControlWidgets / common]
+    CW --> AM[AssetManager]
+    MP -->|play/pause/next/prev/open| PUC
 ```
 
 ## Dokumen terkait

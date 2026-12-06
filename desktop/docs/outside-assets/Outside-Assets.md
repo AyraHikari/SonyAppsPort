@@ -5,25 +5,27 @@
 ## Tujuan
 Menyediakan resolusi/render aset APK Sony (resource `res/`) ke Qt.
 
+## Audit ringkas (kode QT)
+
+- **Class utama:** `AssetManager`.
+- **Fungsi utama:** resolve resource by name/type, load pixmap/icon/color, render drawable XML sederhana, cache resolve/pixmap.
+- **Sumber aset:** `SONY_MUSIC_RES_DIR` (default ke `../SonyMusic/res` dari wiring CMake).
+- **Fallback:** coba path compile-time, lalu fallback layout AppsPort (`../../SonyMusic/res`) lalu `../../res`.
+- **Batasan:** tidak menyalin aset APK ke bundle; perilaku resolve dijaga kompatibel.
+
 ## File utama
 - `src/assets/AssetManager.cpp`
 - `src/assets/AssetManager.h`
 - `src/assets/README.md`
 
-## Wiring
-- Membaca resource dari `SONY_MUSIC_RES_DIR` (default: `../SonyMusic/res`).
-- Dipakai oleh hampir semua UI (landing/library/shell/player/miniplayer/common).
-- Tidak menyalin aset APK ke bundle; resolve langsung dari sumber dekompilasi.
-
 ## Diagram garis besar
 ```mermaid
-flowchart LR
-    A[SonyMusic/res
-APK AppsPort source] --> B[AssetManager]
-    B --> C[Icon/Pixmap/Color resolve]
-    C --> D[UI BAG 1-7 + common/shell]
-    E[SONY_MUSIC_RES_DIR
-(CMake define)] --> B
+flowchart TD
+    RES[SonyMusic/res<br/>AppsPort source] --> AM[AssetManager]
+    CMAKE[SONY_MUSIC_RES_DIR<br/>CMake define] --> AM
+    AM --> RSLV[Resolve name/type + qualifiers]
+    RSLV --> OUT[Pixmap / Icon / Color / XML render]
+    OUT --> UI[UI BAG 1-7 + Shell + Common]
 ```
 
 ## Dokumen terkait

@@ -5,26 +5,27 @@
 ## Tujuan
 Menampilkan menu Settings (parity arah APK + adaptasi desktop).
 
+## Audit ringkas (kode QT)
+
+- **Class utama:** `SettingsView` + builder kategori per file.
+- **Kategori APK (urutan):** Music quality, General, Customize, Music information, Service settings, About, Beta.
+- **Adaptasi desktop:** kategori `Audacious backend` dipertahankan sampai `Gapless playback`; mini MPRIS player di Settings dihapus.
+- **Wiring:** dipasang oleh `MainWindow`; menyimpan preferensi via `QSettings`; beberapa aksi terhubung ke backend (mis. rescan, ClearAudio+/audtool bila tersedia).
+- **Sumber acuan:** `SonyMusic/res/xml/settings_preferences.xml`.
+
 ## File utama
 - `src/ui/settings/SettingsView.cpp/.h`
 - `src/ui/settings/SettingsView_Internal.h`
 - `src/ui/settings/SettingsView_Category*.cpp`
 
-## Wiring
-- Dipasang oleh `MainWindow` sebagai halaman Settings.
-- Struktur kategori mengikuti `SonyMusic/res/xml/settings_preferences.xml` (APK AppsPort).
-- Menyimpan preferensi via `QSettings`.
-- Kategori Audacious backend adalah adaptasi desktop (dipertahankan sampai Gapless playback).
-
 ## Diagram garis besar
 ```mermaid
 flowchart TD
-    A[MainWindow / BAG-06] --> B[SettingsView]
-    B --> C[Category builders
-Music Quality/General/Customize/.../About/Beta/Audacious]
-    C --> D[QSettings / actions]
-    B --> E[APK reference
-settings_preferences.xml]
+    MW[MainWindow / BAG-06] --> SV[SettingsView]
+    APK[SonyMusic/res/xml/settings_preferences.xml] --> SV
+    SV --> CAT[Category builders<br/>Music quality / General / Customize / Music info / Service / About / Beta / Audacious]
+    CAT --> QS[QSettings / app actions]
+    CAT --> AUD[Audacious backend actions<br/>rescan / backend settings]
 ```
 
 ## Dokumen terkait

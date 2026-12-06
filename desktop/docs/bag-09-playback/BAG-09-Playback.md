@@ -5,25 +5,28 @@
 ## Tujuan
 Mengelola state pemutaran (play/pause/track/posisi) sebagai backend playback desktop.
 
+## Audit ringkas (kode QT)
+
+- **Class utama:** `PlaybackController` (`QObject`).
+- **Input/model:** `setModel(LibraryModel*)`.
+- **Kontrol utama:** `playIndex`, `play/pause/togglePlayback`, `next/previous`, `seekTo`, `setQueuePosition`, `setShuffle`, `cycleRepeat`, `setVolume`.
+- **State signals:** `trackChanged`, `playingChanged`, `positionChanged`, `durationChanged`, `shuffleChanged`, `repeatChanged`, `bufferingChanged`, `errorOccurred`, `volumeChanged`, `trackCountChanged`.
+- **Integrasi:** dipakai oleh shell/UI coordinator; berinteraksi dengan backend Audacious (`audtool` path) dan jalur MPRIS.
+
 ## File utama
 - `src/backend/playback/PlaybackController.cpp`
 - `src/backend/playback/PlaybackController.h`
 
-## Wiring
-- Dipakai oleh `MainWindow` dan `PlaybackUiCoordinator`.
-- Menerima aksi dari Library/Queue/Player/MiniPlayer.
-- Menjadi sumber state untuk UI dan MPRIS.
-
 ## Diagram garis besar
 ```mermaid
 flowchart TD
-    A[UI actions
-Library/Queue/Player/MiniPlayer] --> B[PlaybackController]
-    B --> C[Playback state
-track/playing/position]
-    C --> D[PlaybackUiCoordinator]
-    C --> E[MprisController]
-    D --> F[Player + MiniPlayer UI]
+    UI[UI actions<br/>Library / Queue / Player / Miniplayer] --> PBC[PlaybackController]
+    LM[LibraryModel] --> PBC
+    PBC --> STATE[Playback state<br/>track / playing / position / duration]
+    STATE --> PUC[PlaybackUiCoordinator]
+    STATE --> MPRIS[MprisController]
+    PBC <--> AUD[Audacious / audtool]
+    PUC --> UI2[Player + MiniPlayer + Queue UI]
 ```
 
 ## Dokumen terkait

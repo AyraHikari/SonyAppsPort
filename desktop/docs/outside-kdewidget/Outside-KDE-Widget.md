@@ -5,24 +5,24 @@
 ## Tujuan
 Skeleton/draft untuk KDE Plasma widget (adaptasi desktop). Bukan parity APK, bukan build utama.
 
+## Audit ringkas (kode QT)
+
+- **Status:** draft/skeleton (`metadata.json` + `main.qml` + plan doc), belum di-wire ke build CMake utama.
+- **Arah integrasi:** menampilkan state player via MPRIS/DBus.
+- **Batasan:** bukan implementasi Android AppWidget/RemoteViews; butuh mapping/adaptasi aset dan perilaku.
+- **Sumber acuan APK:** `musicwidgetinfo.xml`, `musicwidget.xml`, audit widget/notification.
+
 ## File utama
 - `src/kdewidget/metadata.json`
 - `src/kdewidget/contents/ui/main.qml`
 - `src/kdewidget/KDE_WIDGET_PLAN.md`
 
-## Wiring
-- Direncanakan memakai state MPRIS dari app desktop.
-- Tidak masuk target build CMake utama saat ini.
-- Aset/widget mapping mengacu ke audit APK widget/notification.
-
 ## Diagram garis besar
 ```mermaid
-flowchart LR
-    A[Sony Music Desktop
-MPRIS/DBus] --> B[KDE Plasma Plasmoid
-(main.qml)]
-    B --> C[Tampilkan metadata/playback state]
-    D[APK widget assets/reference] -. mapping .-> B
+flowchart TD
+    APP[Sony Music Desktop app] --> MPRIS[MPRIS / DBus state]
+    MPRIS --> PLASMOID[KDE Plasma widget skeleton<br/>main.qml + metadata.json]
+    APK[APK widget resources / layout<br/>reference only] -. mapping/adaptation .-> PLASMOID
 ```
 
 ## Dokumen terkait

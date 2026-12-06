@@ -5,22 +5,26 @@
 ## Tujuan
 Adaptasi desktop untuk integrasi media control (MPRIS/DBus). Bukan parity APK.
 
+## Audit ringkas (kode QT)
+
+- **Class utama:** `MprisController` (backend DBus/MPRIS), `MprisWidget` (UI kontrol/status).
+- **MprisController:** update playback/track/position/capability, expose signals request (play/pause/next/prev/seek/raise/quit/openUri), emit connectionChanged.
+- **MprisWidget:** menampilkan status/kontrol MPRIS dan meneruskan aksi user ke controller.
+- **Kondisi build:** aktif saat `Qt6::DBus` tersedia (`SONY_MUSIC_HAVE_MPRIS`).
+- **Status saat ini:** wiring backend ada; widget MPRIS tidak ditampilkan di Settings (sesuai permintaan sebelumnya).
+
 ## File utama
 - `src/backend/mpris/MprisController.cpp/.h`
 - `src/ui/mpris/MprisWidget.cpp/.h`
 
-## Wiring
-- Aktif bila `Qt6::DBus` tersedia (`SONY_MUSIC_HAVE_MPRIS`).
-- `MainWindow`/shell menghubungkan controller ke playback.
-- Widget MPRIS ada sebagai komponen UI desktop (saat ini tidak ditampilkan di Settings).
-
 ## Diagram garis besar
 ```mermaid
-flowchart LR
-    A[PlaybackController / BAG-09] --> B[MprisController]
-    B <--> C[DBus / MPRIS]
-    B --> D[MprisWidget (opsional UI)]
-    E[MainWindow / BAG-06] --> B
+flowchart TD
+    PBC[PlaybackController / BAG-09] --> MPRIS[MprisController]
+    MW[MainWindow / BAG-06] --> MPRIS
+    MPRIS <--> DBUS[DBus / MPRIS interface]
+    MPRIS --> W[MprisWidget<br/>optional UI]
+    W -->|play/pause/next/prev| MPRIS
 ```
 
 ## Dokumen terkait

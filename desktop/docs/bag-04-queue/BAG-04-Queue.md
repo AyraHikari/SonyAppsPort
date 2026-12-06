@@ -5,23 +5,30 @@
 ## Tujuan
 Menampilkan antrian putar (play queue).
 
+## Audit ringkas (kode QT)
+
+- **Class utama:** `QueueView` (`QWidget`).
+- **Input/model:** `setModel(LibraryModel*)`; sinkron state playback (`setPlayingRow`, `setPlaying`, `setBuffering`).
+- **Perilaku utama:** render row queue (`addRow`), update indikator play/buffering, empty state, hook divider expanded.
+- **Sinyal keluar:** `trackActivated(int row)`, `saveQueueRequested()`.
+- **Wiring eksternal:** dipasang oleh `MainWindow`; judul/aksi toolbar queue dikendalikan `LibraryToolbarActionsController`; state queue/playback berhubungan dengan `PlaybackController` via shell/coordinator.
+
 ## File utama
 - `src/ui/queue/QueueView.cpp`
 - `src/ui/queue/QueueView.h`
 
-## Wiring
-- Dipasang oleh `MainWindow` sebagai halaman Queue.
-- Judul/aksi toolbar untuk queue dikendalikan shell (`LibraryToolbarActionsController`).
-- Interaksi queue berhubungan dengan state playback (BAG-09).
-
 ## Diagram garis besar
 ```mermaid
-flowchart LR
-    A[MainWindow / BAG-06] --> B[QueueView]
-    B --> C[Daftar antrian]
-    C --> D[PlaybackController / state playback]
-    A --> E[Toolbar actions
-Play queue title]
+flowchart TD
+    MW[MainWindow / BAG-06 Shell] --> QV[QueueView]
+    LM[LibraryModel] --> QV
+    PC[Playback state] --> QV
+    LTA[LibraryToolbarActionsController] --> MW
+
+    QV --> LIST[Queue rows / indicators / empty state]
+    QV -->|trackActivated| MW
+    QV -->|saveQueueRequested| MW
+    MW --> PBC[PlaybackController / BAG-09]
 ```
 
 ## Dokumen terkait
