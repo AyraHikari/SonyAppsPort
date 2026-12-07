@@ -32,11 +32,13 @@ public:
 
 signals:
     void trackActivated(int row);       // B05-N04
+    void artistActivated(const QString &artist); // D-ADR008-BAG4-02 (Go to artist)
+    void albumActivated(const QString &album);   // D-ADR008-BAG4-02 (Go to album)
     void saveQueueRequested();          // B05-N02 (aksi backend BLOCKED)
 
 private:
     void addRow(int index, const QString &title, const QString &artist,
-                qint64 durationMs);
+                const QString &album, qint64 durationMs);
     void refreshPlayIndicators();
     void updateEmptyState();
 

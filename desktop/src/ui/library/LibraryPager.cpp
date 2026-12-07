@@ -129,17 +129,7 @@ LibraryPager::LibraryPager(QWidget *parent)
         });
         connect(view, &LibraryView::shuffleAllRequested, this, &LibraryPager::shuffleAllRequested);
         // 02f-slice A1: Go to artist/album dari context menu.
-        connect(view, &LibraryView::navigateToCategoryDetail, this,
-                [this](int pageKind, const QString &key) {
-            if (key.isEmpty()) return;
-            const int idx = m_pageOfIndex.indexOf(pageKind);
-            if (idx < 0 || idx >= m_views.size()) return;
-            setPage(idx);
-            auto *v = m_views.at(idx);
-            if (!v) return;
-            v->setPageKind(pageKind);
-            v->enterDetail(key);
-        });
+        connect(view, &LibraryView::navigateToCategoryDetail, this, &LibraryPager::openCategoryDetail);
         if (page == LibraryCategoryModel::Albums) {
             connect(view, &LibraryView::gridModeChanged, this, [this](bool grid) {
                 QSettings(QStringLiteral("SonyMusic"), QStringLiteral("Desktop"))
@@ -161,6 +151,18 @@ LibraryPager::LibraryPager(QWidget *parent)
     }
 
     connect(this, &QStackedWidget::currentChanged, this, &LibraryPager::pageChanged);
+}
+
+void LibraryPager::openCategoryDetail(int pageKind, const QString &key)
+{
+    if (key.isEmpty()) return;
+    const int idx = m_pageOfIndex.indexOf(pageKind);
+    if (idx < 0 || idx >= m_views.size()) return;
+    setPage(idx);
+    auto *v = m_views.at(idx);
+    if (!v) return;
+    v->setPageKind(pageKind);
+    v->enterDetail(key);
 }
 
 QStringList LibraryPager::pageTitles()

@@ -25,19 +25,8 @@
 
 
 namespace {
-QString formatDuration(qint64 ms)
-{
-    // B05-A04 APK: PlayqueueAdapter.java:127-133
-    //   if (i >= 0) { text3 VISIBLE, formatDuration(i/1000) } else { text3 INVISIBLE(4) }
-    // Caller bertanggung jawab menyembunyikan text3 saat ms < 0.
-    if (ms < 0) {
-        return QString();
-    }
-    const qint64 seconds = ms / 1000;
-    return QStringLiteral("%1:%2")
-        .arg(seconds / 60, 2, 10, QLatin1Char('0'))
-        .arg(seconds % 60, 2, 10, QLatin1Char('0'));
-}
+// D-ADR008-DURATION-03: duration formatting delegates to
+// sony::formatDuration (SonyTheme, canonical StringUtils port).
 } // namespace
 
 namespace {
@@ -350,7 +339,7 @@ void QueueView::updateEmptyState()
 }
 
 void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArtist,
-                       qint64 durationMs)
+                       const QString &rowAlbum, qint64 durationMs)
 {
         auto *item = new QListWidgetItem(m_queue);
         item->setSizeHint(QSize(0, kRowHeightPx));
@@ -443,7 +432,7 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
             duration->setText(QString());
             duration->setVisible(false); // INVISIBLE space kept via retainSizeWhenHidden
         } else {
-            duration->setText(formatDuration(durationMs));
+            duration->setText(sony::formatDuration(static_cast<int>(durationMs / 1000)));
             duration->setVisible(true);
         }
         secondRow->addWidget(subtitle, 1);
@@ -516,11 +505,29 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
         // APK: PlayqueueFragment options menu (play_queue.xml) punya Save (level halaman).
         // Per-row context menu APK lewat registerForContextMenu(MedialibContextMenu) — isi belum diaudit penuh.
         // Q-1/Q-2: jangan taruh Save di menu per-row; jangan hardcode item row yang belum terbukti.
-        connect(menu, &QPushButton::clicked, this, [this, menu]() {
+        // D-ADR008-BAG4-02 (partial): APK PlayqueueFragment.java:213-243 builds
+        // the row context menu (title section + conditional actions). Go to
+        // artist/album are wired now via openCategoryDetail (same signals as
+        // Search); Dequeue/AddTo/Send/Edit/Favourites remain BAG-9 backend.
+        connect(menu, &QPushButton::clicked, this, [this, menu, rowTitle, rowArtist, rowAlbum]() {
             QMenu m(menu);
-            QAction *none = m.addAction(QStringLiteral("No actions available"));
-            none->setEnabled(false);
-            m.exec(menu->mapToGlobal(QPoint(0, menu->height())));
+            if (!rowTitle.isEmpty()) m.addSection(rowTitle);
+            bool anyAction = false;
+            if (!rowArtist.isEmpty()) {
+                QAction *goArtist = m.addAction(QStringLiteral("Artist"));
+                connect(goArtist, &QAction::triggered, this, [this, rowArtist]() {
+                    emit artistActivated(rowArtist);
+                });
+                anyAction = true;
+            }
+            if (!rowAlbum.isEmpty()) {
+                QAction *goAlbum = m.addAction(QStringLiteral("Album"));
+                connect(goAlbum, &QAction::triggered, this, [this, rowAlbum]() {
+                    emit albumActivated(rowAlbum);
+                });
+                anyAction = true;
+            }
+            if (anyAction) m.exec(menu->mapToGlobal(QPoint(0, menu->height())));
         });
 
         // @id/divider (1.0dip) dan @id/content_stub (ViewStub, di-inflate programmatic).
@@ -554,6 +561,7 @@ void QueueView::setModel(LibraryModel *model)
         addRow(row,
                m_model->data(index, LibraryModel::TitleRole).toString(),
                m_model->data(index, LibraryModel::ArtistRole).toString(),
+               m_model->data(index, LibraryModel::AlbumRole).toString(),
                durationMs);
     }
     // D-B05-NEW-01 / D-B09-NEW-08: rebuild rows; jangan mengarang state playback.

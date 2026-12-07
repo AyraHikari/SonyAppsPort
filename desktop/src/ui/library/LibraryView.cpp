@@ -37,11 +37,10 @@ namespace {
 
 static QString formatTrackDuration(qint64 ms)
 {
+    // D-ADR008-DURATION-03: canonical StringUtils formatter in SonyTheme;
+    // <=0 (unknown, model sentinel -1) stays hidden in library rows.
     if (ms <= 0) return QString();
-    const qint64 totalSec = ms / 1000;
-    const qint64 m = totalSec / 60;
-    const qint64 s = totalSec % 60;
-    return QStringLiteral("%1:%2").arg(m).arg(s, 2, 10, QLatin1Char('0'));
+    return sony::formatDuration(static_cast<int>(ms / 1000));
 }
 
 // QAbstractScrollArea::setViewportMargins adalah protected; ekspos agar padding
@@ -1093,7 +1092,10 @@ void LibraryView::updatePlaylistManageUi()
         m_createPlaylistHeader->setVisible(m_playlistManagePage && !m_playlistManageMode && !m_inDetail);
     }
     if (m_title) {
-        m_title->setText(m_playlistManageMode ? kManagePlaylists : kLibraryTitle);
+        // D-ADR008-BAG3-02: in detail the header title is the detail key
+        // (artist/album name, set by enterDetail()); do not overwrite it here.
+        m_title->setText(m_playlistManageMode ? kManagePlaylists
+                           : (m_inDetail ? m_detailKey : kLibraryTitle));
     }
     // PlaylistsAdapter.java:189-200 — ganti ikon menu dengan checkbox per baris.
     if (m_listDelegate) {
@@ -1152,9 +1154,10 @@ bool LibraryView::eventFilter(QObject *watched, QEvent *event)
 void LibraryView::updateHeaderDetails()
 {
     const int count = m_model ? m_model->rowCount() : 0;
-    // APK: @id/subtitle2 hanya diisi AlbumFragment (artist di subtitle1, jumlah lagu
-    // di subtitle2). Sembunyikan lebih dulu agar tidak ada teks stale saat pindah
-    // detail/halaman; cabang Albums akan menampilkannya kembali.
+    // APK: @id/subtitle2 diisi AlbumFragment (jumlah lagu) dan ArtistFragment
+    // (jumlah lagu; ArtistFragment.java:214,425-434). Sembunyikan lebih dulu agar
+    // tidak ada teks stale saat pindah detail/halaman; cabang Albums/Artists
+    // akan menampilkannya kembali bila relevan.
     if (m_subtitle2) {
         m_subtitle2->clear();
         m_subtitle2->setVisible(false);
@@ -1165,15 +1168,24 @@ void LibraryView::updateHeaderDetails()
     if (m_inDetail && m_pageKind == LibraryCategoryModel::Artists) {
         auto *cat = qobject_cast<LibraryCategoryModel *>(m_model);
         if (cat && !cat->artistDetailShowsTracks()) {
-            // APK ArtistFragment.java:80-83,430-438: subtitle1 albums, subtitle2 tracks.
+            // APK ArtistFragment.java:213-214,406-411,425-434: subtitle1 = jumlah album
+            // (@string/artistview_album_count / artistview_one_album, strings.xml:50-51),
+            // subtitle2 = jumlah lagu (@string/music_library_nbr_of_tracks_txt,
+            // strings.xml:604), gone bila 0.
             const int albums = cat->detailAlbumCount();
             const int tracks = cat->detailTrackCount();
             const QString albumsText = (albums == 1) ? QStringLiteral("1 album")
                                                      : QStringLiteral("%1 albums").arg(albums);
             const QString tracksText = (tracks == 1) ? QStringLiteral("1 song")
                                                      : QStringLiteral("%1 songs").arg(tracks);
-            m_subtitle->setText(albumsText + QStringLiteral(" • ") + tracksText);
-            if (m_subtitle) m_subtitle->setVisible(true);
+            if (m_subtitle) {
+                m_subtitle->setText(albumsText);
+                m_subtitle->setVisible(true);
+            }
+            if (m_subtitle2 && tracks > 0) {
+                m_subtitle2->setText(tracksText);
+                m_subtitle2->setVisible(true);
+            }
             if (m_headerArt) {
                 QPixmap artPx = GeneratedArtwork::generate(m_detailKey, 256);
                 if (artPx.isNull()) artPx = AssetManager::pixmap(QStringLiteral("music_list_default_artist.png"));

@@ -1,4 +1,5 @@
 #pragma once
+#include <QPixmap>
 #include <QWidget>
 
 class LibraryModel;
@@ -6,6 +7,7 @@ class QAction;
 class QLabel;
 class QLineEdit;
 class QListWidget;
+class QListWidgetItem;
 class QProgressBar;
 class QTimer;
 class QStackedWidget;
@@ -62,6 +64,9 @@ private:
                          const QString &album, const QString &path);
     void removeHistoryEntry(int index);
     void showHistory();
+    void activateItem(QListWidgetItem *item);
+    QPixmap resolveResultArt(ResultKind kind, int sourceRow,
+                             const QString &titleText, const QString &path) const;
     int  findTrackRowByPath(const QString &path) const;
 
     QLineEdit *m_input;
@@ -77,4 +82,6 @@ private:
     QList<HistoryEntry> m_history; // B07-N03 ADAPTED desktop
     QString m_savedPreCollapseQuery; // MusicSearchView.java:24-34 ADAPTED (widget persists in Qt)
     int m_hoverContextRow = -1;     // B07-N02
+    qint64 m_lastActivateMs = 0;    // D-ADR008-BAG3-06: dedupe klik ganda itemClicked+itemActivated
+    QString m_lastActivateKey;
 };

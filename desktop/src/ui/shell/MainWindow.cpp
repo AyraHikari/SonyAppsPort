@@ -441,15 +441,26 @@ MainWindow::MainWindow(QWidget *parent)
         if (controller) controller->playIndex(sourceRow);
         openPlayer(); // ADR-008 BAG-5: MusicUtils.openPlayerFragment padanan
     });
-    connect(m_searchView, &SearchView::artistActivated, this, [this, libraryPager, tabs](const QString &) {
+    // D-ADR008-BAG3-02: APK SearchFragment.openArtist/openAlbum opens the
+    // specific detail (ArtistFragment/AlbumFragment.newInstance), not just
+    // the category tab. Empty key keeps the previous tab-only fallback.
+    connect(m_searchView, &SearchView::artistActivated, this, [this, libraryPager, tabs](const QString &artist) {
         navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
-        libraryPager->setPage(libraryPager->indexOfTitle(QStringLiteral("Artists")));
-        if (tabs) tabs->setCurrentIndex(libraryPager->indexOfTitle(QStringLiteral("Artists")));
+        if (!artist.isEmpty()) {
+            libraryPager->openCategoryDetail(LibraryCategoryModel::Artists, artist);
+        } else {
+            libraryPager->setPage(libraryPager->indexOfTitle(QStringLiteral("Artists")));
+            if (tabs) tabs->setCurrentIndex(libraryPager->indexOfTitle(QStringLiteral("Artists")));
+        }
     });
-    connect(m_searchView, &SearchView::albumActivated, this, [this, libraryPager, tabs](const QString &) {
+    connect(m_searchView, &SearchView::albumActivated, this, [this, libraryPager, tabs](const QString &album) {
         navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
-        libraryPager->setPage(libraryPager->indexOfTitle(QStringLiteral("Albums")));
-        if (tabs) tabs->setCurrentIndex(libraryPager->indexOfTitle(QStringLiteral("Albums")));
+        if (!album.isEmpty()) {
+            libraryPager->openCategoryDetail(LibraryCategoryModel::Albums, album);
+        } else {
+            libraryPager->setPage(libraryPager->indexOfTitle(QStringLiteral("Albums")));
+            if (tabs) tabs->setCurrentIndex(libraryPager->indexOfTitle(QStringLiteral("Albums")));
+        }
     });
     auto *queueView = new QueueView(stack);
     queueView->setModel(libraryModel);
@@ -461,6 +472,26 @@ MainWindow::MainWindow(QWidget *parent)
             controller->togglePlayback();
         } else {
             controller->playIndex(row);
+        }
+    });
+    // D-ADR008-BAG4-02 (partial): Go to artist/album from the queue row menu
+    // opens the specific detail, same handlers as Search activation above.
+    connect(queueView, &QueueView::artistActivated, this, [this, libraryPager, tabs](const QString &artist) {
+        navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
+        if (!artist.isEmpty()) {
+            libraryPager->openCategoryDetail(LibraryCategoryModel::Artists, artist);
+        } else {
+            libraryPager->setPage(libraryPager->indexOfTitle(QStringLiteral("Artists")));
+            if (tabs) tabs->setCurrentIndex(libraryPager->indexOfTitle(QStringLiteral("Artists")));
+        }
+    });
+    connect(queueView, &QueueView::albumActivated, this, [this, libraryPager, tabs](const QString &album) {
+        navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
+        if (!album.isEmpty()) {
+            libraryPager->openCategoryDetail(LibraryCategoryModel::Albums, album);
+        } else {
+            libraryPager->setPage(libraryPager->indexOfTitle(QStringLiteral("Albums")));
+            if (tabs) tabs->setCurrentIndex(libraryPager->indexOfTitle(QStringLiteral("Albums")));
         }
     });
     // A06/B05-N02: receiver orphan diperbaiki dengan stub jujur (BAG-9 ADR-008, legacy BAG-09 backend/ADR-004 BLOCKED).
@@ -671,6 +702,29 @@ MainWindow::MainWindow(QWidget *parent)
         tabs->setVisible(libraryActive); // APK: setAppBarFooter add/remove on MyLibrary
         if (m_appBar) m_appBar->setFixedHeight(libraryActive ? (kActionBarSize + kTabHeight) : kActionBarSize);
         m_searchToolbarHost.setExpanded(page == PageSearch);
+        // D-ADR008-BAG3-05: APK SearchFragment.java:551-553 drawer indicator
+        // BACK while search is shown + closeAndLockDrawer on expand (:319).
+        // The menu button becomes Back (click handled below) and the drawer
+        // stays locked; leaving Search restores hamburger/manage Close icon.
+        {
+            const bool searchActive = (page == PageSearch);
+            const bool managing = m_libraryPager && m_libraryPager->playlistManageMode();
+            if (m_navDrawer) m_navDrawer->setDrawerLocked(searchActive || managing);
+            if (m_menuButton) {
+                if (searchActive) {
+                    const QPixmap backPx = AssetManager::pixmap(QStringLiteral("ic_arrow_back.png"));
+                    if (!backPx.isNull()) m_menuButton->setIcon(QIcon(backPx));
+                    m_menuButton->setAccessibleName(QStringLiteral("Back"));
+                } else if (managing) {
+                    const QPixmap closePx = AssetManager::pixmap(QStringLiteral("ic_close.png"));
+                    if (!closePx.isNull()) m_menuButton->setIcon(QIcon(closePx));
+                    m_menuButton->setAccessibleName(QStringLiteral("Close"));
+                } else {
+                    m_menuButton->setIcon(m_hamburgerIcon);
+                    m_menuButton->setAccessibleName(QStringLiteral("Open navigation menu"));
+                }
+            }
+        }
         // D-B03-20-rev layout fix: Full Player full screen di bawah appBar overlay transparan.
         // Placeholder disembunyikan pada page==4 agar stack/art bisa naik ke top (APK PlayerView full screen).
         // D-B06/HOME overlay (2026-12-03, izin eksplisit): Home/page==0 juga full-screen di bawah
@@ -774,6 +828,13 @@ MainWindow::MainWindow(QWidget *parent)
     });
     syncTabsForPage(stack->currentIndex());
     updateLibraryToolbarActions();
+    // D-ADR008-BAG3-05: while Search is active the menu button is Back
+    // (APK SearchFragment.java:402-404 home collapses the search action view
+    // -> closeFragment pops "search_result"). Drawer toggle is locked in
+    // this state (syncTabsForPage), so this handler effectively owns it.
+    QObject::connect(m_menuButton, &QPushButton::clicked, this, [this]() {
+        if (m_stack && m_stack->currentIndex() == PageSearch) navigateBack();
+    });
 
     QObject::connect(libraryPager, &LibraryPager::pageChanged, this,
                      [this](int) { updateLibraryToolbarActions(); });
@@ -782,7 +843,7 @@ MainWindow::MainWindow(QWidget *parent)
         updateLibraryToolbarActions();
         // 02m: PlaylistsFragment.java:2472,2509 closeAndLockDrawer/unlockDrawer;
         // DrawerIndicator.CLOSE (ic_close.png) + nav click exits manage mode.
-        if (m_navDrawer) m_navDrawer->setDrawerLocked(managing);
+        if (m_navDrawer) m_navDrawer->setDrawerLocked(managing || (m_stack && m_stack->currentIndex() == PageSearch)); // D-ADR008-BAG3-05: stay locked while Search active
         if (m_menuButton) {
             if (managing) {
                 const QPixmap closePx = AssetManager::pixmap(QStringLiteral("ic_close.png"));

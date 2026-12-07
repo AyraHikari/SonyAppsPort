@@ -101,25 +101,9 @@ QPushButton *iconButton(const QString &asset, const QSize &iconSize,
 
 QString formatElapsed(int seconds)
 {
-    // APK StringUtils.formatDuration(int): seconds input, %02d:%02d or %02d:%02d:%02d
-    if (seconds <= 0) {
-        seconds = 0;
-    }
-    if (seconds >= 360000) {
-        seconds = 0;
-    }
-    const int h = seconds / 3600;
-    const int m = (seconds / 60) % 60;
-    const int s = seconds % 60;
-    if (h > 0) {
-        return QStringLiteral("%1:%2:%3")
-            .arg(h, 2, 10, QLatin1Char('0'))
-            .arg(m, 2, 10, QLatin1Char('0'))
-            .arg(s, 2, 10, QLatin1Char('0'));
-    }
-    return QStringLiteral("%1:%2")
-        .arg(m, 2, 10, QLatin1Char('0'))
-        .arg(s, 2, 10, QLatin1Char('0'));
+    // D-ADR008-DURATION-03: canonical formatter lives in SonyTheme
+    // (identical StringUtils port; kept as a local alias for call sites).
+    return sony::formatDuration(seconds);
 }
 
 } // namespace

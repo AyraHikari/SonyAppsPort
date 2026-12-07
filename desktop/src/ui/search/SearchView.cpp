@@ -1,6 +1,7 @@
 #include "SearchView.h"
 #include "assets/AssetManager.h"
 #include "model/library/LibraryModel.h"
+#include "ui/common/GeneratedArtwork.h"
 #include "ui/common/SonyTheme.h"
 
 #include <QAbstractItemModel>
@@ -8,6 +9,7 @@
 #include <QApplication>
 #include <QColor>
 #include <QDateTime>
+#include <algorithm>
 #include <QFont>
 #include <QFontMetrics>
 #include <QHBoxLayout>
@@ -393,30 +395,22 @@ SearchView::SearchView(QWidget *parent)
         m_clearAction->setVisible(!m_input->text().isEmpty());
     }
     loadHistory();
-    connect(m_results, &QListWidget::itemActivated, this, [this](QListWidgetItem *item) {
+    // D-ADR008-BAG3-06: APK SearchFragment.java:480-499 activates on single tap
+    // (onSearchItemClicked). QListWidget::itemActivated fires only on
+    // double-click/Enter, so mouse single clicks use itemClicked with the same
+    // handler. Clicks in the right-edge context touch area are excluded here:
+    // their release is consumed by eventFilter (history delete / context menu).
+    connect(m_results, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
         if (!item) return;
-        const int kind = item->data(Qt::UserRole + 10).toInt();
-        const bool isHistory = item->data(Qt::UserRole + 14).toBool();
-        const QString title = item->data(SearchTitleRole).toString();
-        const QString subtitle = item->data(SearchSubtitleRole).toString();
-        const QString path = item->data(Qt::UserRole + 13).toString();
-        const int sourceRow = item->data(Qt::UserRole + 11).toInt();
-        if (kind == TrackKind) {
-            int row = sourceRow;
-            if (isHistory && !path.isEmpty()) {
-                const int found = findTrackRowByPath(path);
-                if (found >= 0) row = found;
-            }
-            addHistoryEntry(kind, title, subtitle, QString(), path);
-            emit trackActivated(row);
-        } else if (kind == ArtistKind) {
-            addHistoryEntry(kind, title, subtitle, QString(), QString());
-            emit artistActivated(title);
-        } else if (kind == AlbumKind) {
-            addHistoryEntry(kind, title, subtitle, QString(), QString());
-            emit albumActivated(title);
-        }
-        if (m_input->text().trimmed().isEmpty()) showHistory();
+        const QRect rowRect = m_results->visualItemRect(item);
+        const QRect touchArea(rowRect.right() - kSmallItemHeight, rowRect.top(),
+                              kSmallItemHeight, rowRect.height());
+        const QPoint vpPos = m_results->viewport()->mapFromGlobal(QCursor::pos());
+        if (touchArea.contains(vpPos)) return;
+        activateItem(item);
+    });
+    connect(m_results, &QListWidget::itemActivated, this, [this](QListWidgetItem *item) {
+        activateItem(item);
     });
     // B07-N08: SearchFragment.java:511-538 context menu per type.
     connect(this, &SearchView::contextMenuRequested, this, [this](int kind, int sourceRow, const QString &title) {
@@ -471,6 +465,42 @@ SearchView::SearchView(QWidget *parent)
     applyFilter(QString());
 }
 
+void SearchView::activateItem(QListWidgetItem *item)
+{
+    if (!item) return;
+    const int kind = item->data(Qt::UserRole + 10).toInt();
+    if (kind == LabelKind) return;
+    const bool isHistory = item->data(Qt::UserRole + 14).toBool();
+    const QString title = item->data(SearchTitleRole).toString();
+    const QString subtitle = item->data(SearchSubtitleRole).toString();
+    const QString path = item->data(Qt::UserRole + 13).toString();
+    const int sourceRow = item->data(Qt::UserRole + 11).toInt();
+    // A double-click emits itemClicked (twice) followed by itemActivated; the
+    // handler must run once for that gesture (single-click semantics above).
+    const QString activateKey = QStringLiteral("%1|%2|%3|%4")
+                                    .arg(kind).arg(sourceRow).arg(title, path);
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (activateKey == m_lastActivateKey && nowMs - m_lastActivateMs < 700) return;
+    m_lastActivateKey = activateKey;
+    m_lastActivateMs = nowMs;
+    if (kind == TrackKind) {
+        int row = sourceRow;
+        if (isHistory && !path.isEmpty()) {
+            const int found = findTrackRowByPath(path);
+            if (found >= 0) row = found;
+        }
+        addHistoryEntry(kind, title, subtitle, QString(), path);
+        emit trackActivated(row);
+    } else if (kind == ArtistKind) {
+        addHistoryEntry(kind, title, subtitle, QString(), QString());
+        emit artistActivated(title);
+    } else if (kind == AlbumKind) {
+        addHistoryEntry(kind, title, subtitle, QString(), QString());
+        emit albumActivated(title);
+    }
+    if (m_input->text().trimmed().isEmpty()) showHistory();
+}
+
 void SearchView::setModel(LibraryModel *model)
 {
     if (m_model && m_model != model) {
@@ -510,6 +540,40 @@ void SearchView::addResultItem(ResultKind kind, int sourceRow, const QString &ti
     item->setData(Qt::DisplayRole, title);
 }
 
+QPixmap SearchView::resolveResultArt(ResultKind kind, int sourceRow,
+                                     const QString &titleText, const QString &path) const
+{
+    // D-ADR008-BAG3-04: APK search art chain (ArtDecoder.java:249-255 +
+    // SearchAdapter.java:200-232) is real art -> generated artwork seeded by the
+    // displayed title text -> default icon. Artist rows have no real-art source
+    // on desktop, so they go straight to generated -> default artist icon.
+    int row = sourceRow;
+    if (row < 0 && m_model) {
+        if (kind == TrackKind && !path.isEmpty()) {
+            row = findTrackRowByPath(path);
+        } else if (kind == AlbumKind) {
+            for (int i = 0; i < m_model->rowCount(); ++i) {
+                if (m_model->data(m_model->index(i, 0), LibraryModel::AlbumRole).toString() == titleText) {
+                    row = i;
+                    break;
+                }
+            }
+        }
+    }
+    QPixmap art;
+    if (kind != ArtistKind && row >= 0 && m_model) {
+        const QString artPath = m_model->data(m_model->index(row, 0), LibraryModel::ArtPathRole).toString();
+        if (!artPath.isEmpty()) art = QPixmap(artPath);
+    }
+    if (art.isNull()) art = GeneratedArtwork::generate(titleText, 256);
+    if (art.isNull()) {
+        art = AssetManager::pixmap(kind == ArtistKind
+                                       ? QStringLiteral("music_list_default_artist.png")
+                                       : QStringLiteral("music_list_default_album.png"));
+    }
+    return art;
+}
+
 void SearchView::applyFilter(const QString &query)
 {
     m_results->clear();
@@ -525,11 +589,51 @@ void SearchView::applyFilter(const QString &query)
         showHistory();
         return;
     }
-    const QPixmap trackIcon = AssetManager::pixmap(QStringLiteral("ic_audiotrack_dark.png"));
-    const QPixmap artistIcon = AssetManager::pixmap(QStringLiteral("music_list_default_artist.png"));
-    const QPixmap albumIcon = AssetManager::pixmap(QStringLiteral("music_list_default_album.png"));
-
-    struct Hit { int row; QString title; QString artist; QString album; };
+    // D-ADR008-BAG3-03: APK Search.java:64-107 (per-type gating + match
+    // priority), SearchQueryResult.java:84-103 (sort by priority then name,
+    // crop 10 per type, toList order Tracks->Artists->Albums). Priority values
+    // from SearchConstants.java:17-23 (VERY_HIGH=4 .. NO_MATCH=-1); delimiters
+    // from Search.java:12 ("[-\\., ]+").
+    const auto isDelimiter = [](QChar c) {
+        return c == QLatin1Char('-') || c == QLatin1Char('.')
+            || c == QLatin1Char(',') || c == QLatin1Char(' ');
+    };
+    const auto matchAfterDelimiter = [&isDelimiter](const QString &field, const QString &q) {
+        for (int pos = field.indexOf(q, 0, Qt::CaseInsensitive); pos >= 0;
+             pos = field.indexOf(q, pos + 1, Qt::CaseInsensitive)) {
+            if (pos > 0 && isDelimiter(field.at(pos - 1))) return true;
+        }
+        return false;
+    };
+    const auto allTokensAnywhere = [&isDelimiter](const QString &concat, const QString &q) {
+        QStringList tokens;
+        QString cur;
+        for (const QChar c : q) {
+            if (isDelimiter(c)) {
+                if (!cur.isEmpty()) { tokens.append(cur); cur.clear(); }
+            } else {
+                cur += c;
+            }
+        }
+        if (!cur.isEmpty()) tokens.append(cur);
+        if (tokens.isEmpty()) return false;
+        for (const QString &tok : tokens) {
+            if (!concat.contains(tok, Qt::CaseInsensitive)) return false;
+        }
+        return true;
+    };
+    const auto computePriority = [&](const QString &primary, const QString &secondary,
+                                     const QString &concat) -> int {
+        if (primary.startsWith(needle, Qt::CaseInsensitive)) return 4;      // VERY_HIGH
+        if (matchAfterDelimiter(primary, needle)) return 3;                 // HIGH
+        if (primary.contains(needle, Qt::CaseInsensitive)) return 1;        // LOW
+        if (secondary.startsWith(needle, Qt::CaseInsensitive)) return 2;    // MEDIUM
+        if (allTokensAnywhere(concat, needle)) return 2;                    // MEDIUM
+        if (matchAfterDelimiter(secondary, needle)) return 1;               // LOW
+        if (secondary.contains(needle, Qt::CaseInsensitive)) return 0;      // VERY_LOW
+        return -1;                                                          // NO_MATCH
+    };
+    struct Hit { int row; QString title; QString artist; QString album; int priority; };
     QVector<Hit> tracks;
     QSet<QString> seenArtists;
     QSet<QString> seenAlbums;
@@ -541,42 +645,60 @@ void SearchView::applyFilter(const QString &query)
         const QString title = m_model->data(index, LibraryModel::TitleRole).toString();
         const QString artist = m_model->data(index, LibraryModel::ArtistRole).toString();
         const QString album = m_model->data(index, LibraryModel::AlbumRole).toString();
-        const bool matchTrack = needle.isEmpty() || title.contains(needle, Qt::CaseInsensitive)
-            || artist.contains(needle, Qt::CaseInsensitive)
-            || album.contains(needle, Qt::CaseInsensitive);
-        if (matchTrack) {
-            tracks.append({row, title, artist, album});
+        const bool artistMatch = artist.contains(needle, Qt::CaseInsensitive);
+        const bool albumMatch = album.contains(needle, Qt::CaseInsensitive);
+        const bool titleMatch = title.contains(needle, Qt::CaseInsensitive);
+        // Search.java:74-82 gating; addSearchResult drops NO_MATCH (:104-106).
+        if (artistMatch && !artist.isEmpty() && !seenArtists.contains(artist.toLower())) {
+            const int p = computePriority(artist, QString(), artist);
+            if (p >= 0) {
+                seenArtists.insert(artist.toLower());
+                artists.append({row, artist, QString(), QString(), p});
+            }
         }
-        if ((needle.isEmpty() || artist.contains(needle, Qt::CaseInsensitive))
-            && !artist.isEmpty() && !seenArtists.contains(artist)) {
-            seenArtists.insert(artist);
-            artists.append({row, artist, QString(), QString()});
+        if ((albumMatch || artistMatch) && !album.isEmpty() && !seenAlbums.contains(album.toLower())) {
+            const int p = computePriority(album, artist, album + artist);
+            if (p >= 0) {
+                seenAlbums.insert(album.toLower());
+                albums.append({row, album, artist, QString(), p});
+            }
         }
-        if ((needle.isEmpty() || album.contains(needle, Qt::CaseInsensitive))
-            && !album.isEmpty() && !seenAlbums.contains(album)) {
-            seenAlbums.insert(album);
-            albums.append({row, album, artist, QString()});
+        if (titleMatch || albumMatch || artistMatch) {
+            const int p = computePriority(title, artist, album + artist + title);
+            if (p >= 0) tracks.append({row, title, artist, album, p});
         }
     }
 
+    const auto byPriorityThenName = [](const Hit &a, const Hit &b) {
+        if (a.priority != b.priority) return a.priority > b.priority;
+        return a.title.compare(b.title, Qt::CaseInsensitive) < 0;
+    };
+    std::stable_sort(tracks.begin(), tracks.end(), byPriorityThenName);
+    std::stable_sort(artists.begin(), artists.end(), byPriorityThenName);
+    std::stable_sort(albums.begin(), albums.end(), byPriorityThenName);
+    if (tracks.size() > 10) tracks.resize(10);
+    if (artists.size() > 10) artists.resize(10);
+    if (albums.size() > 10) albums.resize(10);
+
+    // SearchQueryResult.toList() order: Tracks -> Artists -> Albums.
     // SearchAdapter.java: label ARTIST/ALBUM/TRACK pakai strings.xml:904,903,912.
-    if (!artists.isEmpty()) {
-        addLabelItem(QStringLiteral("Artists")); // tile_artists
-        for (const Hit &h : artists) addResultItem(ArtistKind, h.row, h.title, QStringLiteral("Artist"), artistIcon);
-    }
-    if (!albums.isEmpty()) {
-        addLabelItem(QStringLiteral("Albums")); // tile_albums
-        for (const Hit &h : albums) addResultItem(AlbumKind, h.row, h.title, h.artist, albumIcon);
-    }
     if (!tracks.isEmpty()) {
         addLabelItem(QStringLiteral("Songs")); // tile_tracks
         for (const Hit &h : tracks) {
-            addResultItem(TrackKind, h.row, h.title, h.artist, trackIcon);
+            addResultItem(TrackKind, h.row, h.title, h.artist, resolveResultArt(TrackKind, h.row, h.title, QString()));
             if (auto *li = m_results->item(m_results->count()-1)) {
                 const QModelIndex mi = m_model->index(h.row, 0);
                 li->setData(Qt::UserRole + 13, m_model->data(mi, LibraryModel::PathRole).toString());
             }
         }
+    }
+    if (!artists.isEmpty()) {
+        addLabelItem(QStringLiteral("Artists")); // tile_artists
+        for (const Hit &h : artists) addResultItem(ArtistKind, h.row, h.title, QStringLiteral("Artist"), resolveResultArt(ArtistKind, h.row, h.title, QString()));
+    }
+    if (!albums.isEmpty()) {
+        addLabelItem(QStringLiteral("Albums")); // tile_albums
+        for (const Hit &h : albums) addResultItem(AlbumKind, h.row, h.title, h.artist, resolveResultArt(AlbumKind, h.row, h.title, QString()));
     }
 
     m_pages->setCurrentIndex(m_results->count() > 0 ? 0 : 1);
@@ -677,14 +799,11 @@ void SearchView::showHistory()
         return;
     }
     addLabelItem(QStringLiteral("Recent searches")); // strings.xml:860 search_recent_divider
-    const QPixmap trackIcon = AssetManager::pixmap(QStringLiteral("ic_audiotrack_dark.png"));
-    const QPixmap artistIcon = AssetManager::pixmap(QStringLiteral("music_list_default_artist.png"));
-    const QPixmap albumIcon = AssetManager::pixmap(QStringLiteral("music_list_default_album.png"));
     for (const HistoryEntry &e : m_history) {
-        QPixmap icon = trackIcon;
         QString sub = e.subtitle;
-        if (e.kind == ArtistKind) { icon = artistIcon; sub = QStringLiteral("Artist"); }
-        else if (e.kind == AlbumKind) { icon = albumIcon; if (sub.isEmpty()) sub = QStringLiteral("Album"); }
+        if (e.kind == ArtistKind) sub = QStringLiteral("Artist");
+        else if (e.kind == AlbumKind && sub.isEmpty()) sub = QStringLiteral("Album");
+        const QPixmap icon = resolveResultArt(static_cast<ResultKind>(e.kind), -1, e.title, e.path);
         addResultItem(static_cast<ResultKind>(e.kind), -1, e.title, sub, icon, true);
         if (auto *li = m_results->item(m_results->count()-1)) li->setData(Qt::UserRole + 13, e.path);
     }

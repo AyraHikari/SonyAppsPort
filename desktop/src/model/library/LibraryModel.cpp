@@ -200,7 +200,9 @@ qint64 estimateMp3Duration(QFile &file, qint64 tagBytes)
         const int sampleRate = kRates[rateIndex];
         const qint64 payload = file.size() - tagBytes - kId3v1Size;
         if (payload > 0 && bitrate > 0 && sampleRate > 0) {
-            return payload * 8 / bitrate;
+            // payload*8/bitrate is seconds; durationMs field is milliseconds
+            // (found by runtime verification: all MP3 rows showed 00:00).
+            return payload * 8 * 1000 / bitrate;
         }
         return 0;
     }
@@ -554,7 +556,7 @@ void LibraryModel::scan(const QStringList &directories)
         QString artist;
         QString album;
         QString genre;
-        qint64 duration = 0;
+        qint64 duration = -1; // D-ADR008-DURATION-02: unknown until a parser below computes one
         qint64 tagBytes = 0;
         const QByteArray head = file.read(10);
         QByteArray embeddedArt;
@@ -584,6 +586,7 @@ void LibraryModel::scan(const QStringList &directories)
             QFile again(path);
             if (again.open(QIODevice::ReadOnly)) duration = flacDuration(again);
         }
+        if (duration <= 0) duration = -1; // parsers return 0 on failure -> unknown sentinel
         const QString base = QFileInfo(path).completeBaseName();
         const QString nativePath = QDir::toNativeSeparators(path);
         QString artPath = saveEmbeddedArt(nativePath, embeddedArt, embeddedArtMime);
