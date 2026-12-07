@@ -6,8 +6,8 @@ Tabel ini mencatat **hanya kode yang diperbaiki** untuk aktivasi item hasil Sear
 
 | Nama Fitur | Kode APK | Kode di QT | Keterangan | Status |
 |---|---|---|---|---|
-| Aktivasi hasil search dengan single click | [SearchFragment.java](../../../SonyMusic/sources/com/sonyericsson/music/search/SearchFragment.java) (aktivasi item, baris sekitar 480-499) | [src/ui/search/SearchView.cpp](../../src/ui/search/SearchView.cpp#L395-L414) | `itemClicked` dihubungkan ke `activateItem()` (mouse single click). `itemActivated` tetap dipakai untuk double-click/Enter. Klik di area konteks kanan diabaikan agar tidak bentrok. | Implemented |
-| Dedupe aktivasi double-click | [SearchFragment.java](../../../SonyMusic/sources/com/sonyericsson/music/search/SearchFragment.java) | [src/ui/search/SearchView.cpp](../../src/ui/search/SearchView.cpp#L468-L503) | Guard `m_lastActivateKey` + window 700ms mencegah handler jalan dua kali saat double-click (`itemClicked` x2 + `itemActivated`). | Implemented |
+| Aktivasi hasil search dengan single click | [SearchFragment.java](../../../SonyMusic/smali/com/sonyericsson/music/search/SearchFragment.smali) (aktivasi item, baris sekitar 480-499) | [src/ui/search/SearchView.cpp](../../src/ui/search/SearchView.cpp#L395-L414) | `itemClicked` dihubungkan ke `activateItem()` (mouse single click). `itemActivated` tetap dipakai untuk double-click/Enter. Klik di area konteks kanan diabaikan agar tidak bentrok. | Implemented |
+| Dedupe aktivasi double-click | [SearchFragment.java](../../../SonyMusic/smali/com/sonyericsson/music/search/SearchFragment.smali) | [src/ui/search/SearchView.cpp](../../src/ui/search/SearchView.cpp#L468-L503) | Guard `m_lastActivateKey` + window 700ms mencegah handler jalan dua kali saat double-click (`itemClicked` x2 + `itemActivated`). | Implemented |
 
 ## Catatan
 - Status legend: `PASS` = cocok/referensi selaras, `Implemented` = ada di desktop, `Adapted` = adaptasi desktop, `Mismatch` = mismatch diketahui, `Not` = belum ada.

@@ -1,0 +1,122 @@
+name: Docs CI
+
+# Aturan:
+# - Dokumen yang sudah ada sebelum CI ini dibuat tidak terpengaruh oleh CI.
+# - Pembaruan tabel/diagram dokumen awal dilakukan berdasarkan dokumentasi yang sudah lolos CI.
+
+on:
+  push:
+    branches: [ main, desktop-port ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate changed documentation files
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+          from pathlib import Path
+
+          event = os.environ.get('GITHUB_EVENT_NAME', '')
+          base = os.environ.get('GITHUB_BASE_REF', '')
+          sha = os.environ.get('GITHUB_SHA', 'HEAD')
+          before = os.environ.get('GITHUB_EVENT_BEFORE', '')
+
+          if event == 'pull_request' and base:
+              subprocess.run(['git', 'fetch', 'origin', base, '--depth=1'], check=False)
+              diff_range = [f'origin/{base}...HEAD']
+          elif before and set(before) != {'0'}:
+              diff_range = [f'{before}..{sha}']
+          else:
+              # fallback: last commit only
+              diff_range = ['HEAD~1..HEAD']
+
+          r = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=ACMR', *diff_range],
+                             capture_output=True, text=True)
+          if r.returncode != 0:
+              # fallback for shallow/first push
+              r = subprocess.run(['git', 'diff', '--name-only', '--diff-filter=ACMR', 'HEAD~1..HEAD'],
+                                 capture_output=True, text=True)
+          changed = [p.strip() for p in r.stdout.splitlines() if p.strip()]
+
+          # Only check docs markdown files that changed/added
+          md_files = [Path(p) for p in changed if p.startswith('desktop/docs/') and p.endswith('.md')]
+          if not md_files:
+              print('Docs CI: no changed documentation markdown files, skipping.')
+              sys.exit(0)
+
+          errors = []
+          for md in md_files:
+              if not md.exists():
+                  continue
+              text = md.read_text(errors='ignore')
+              rel = md.relative_to(Path('desktop/docs'))
+              parts = rel.parts
+              if len(parts) < 2:
+                  errors.append(f'Markdown file must be inside a bag/outside folder: {md}')
+                  continue
+              folder = parts[0]
+              name = md.name
+
+              if folder.startswith('bag-'):
+                if not re.fullmatch(r'bag-0[0-9]-[a-z0-9-]+', folder):
+                    errors.append(f'Invalid BAG folder name: {folder}')
+                else:
+                    prefix = folder.split('-')[0].upper() + '-' + folder.split('-')[1]  # bag-03 -> BAG-03
+                    if not name.startswith(prefix + '-'):
+                        errors.append(f'BAG doc name must start with {prefix}-: {md}')
+                if not re.fullmatch(r'BAG-0[0-9]-[A-Za-z0-9-]+\.md', name):
+                    errors.append(f'Invalid BAG doc filename: {md}')
+              elif folder.startswith('outside-'):
+                if not re.fullmatch(r'outside-[a-z0-9-]+', folder):
+                    errors.append(f'Invalid outside folder name: {folder}')
+                if not name.startswith('Outside-'):
+                    errors.append(f'Outside doc name must start with Outside-: {md}')
+                if not re.fullmatch(r'Outside-[A-Za-z0-9-]+\.md', name):
+                    errors.append(f'Invalid Outside doc filename: {md}')
+              else:
+                  errors.append(f'Markdown file in unexpected folder: {md}')
+
+              # No code snippets (allow mermaid diagrams)
+              fences = re.findall(r'^```([A-Za-z0-9_-]*)\s*$', text, flags=re.MULTILINE)
+              bad_fences = [f for f in fences if f.lower() != 'mermaid']
+              if bad_fences:
+                  errors.append(f'Code fence (snippet) not allowed in docs: {md} (found: {bad_fences[:3]})')
+
+              # Feature-table header check for comparison docs
+              is_main = re.fullmatch(r'BAG-0[0-9]-[A-Za-z0-9]+\.md', name) or re.fullmatch(r'Outside-[A-Za-z0-9-]+\.md', name)
+              is_feature_table = name.endswith('-Feature-Table.md')
+              is_comparison = (not is_main) and name.endswith('.md')
+              if is_feature_table or is_comparison:
+                  header = '| Nama Fitur | Kode APK | Kode di QT | Keterangan | Status |'
+                  if header not in text:
+                      errors.append(f'Missing required comparison table header: {md}')
+
+              # Local markdown links must resolve
+              for mm in re.finditer(r'\[[^\]]*\]\(([^)]+)\)', text):
+                  link = mm.group(1).strip()
+                  if not link or link.startswith(('http://','https://','mailto:','#')):
+                      continue
+                  link_path = link.split('#')[0]
+                  if not link_path:
+                      continue
+                  target = (md.parent / link_path).resolve()
+                  if not target.exists():
+                      errors.append(f'Broken link in {md}: {link}')
+
+          if errors:
+              print(f'Docs CI failed: {len(errors)} issue(s)')
+              for e in errors:
+                  print('- ' + e)
+              sys.exit(1)
+
+          print(f'Docs CI passed ({len(md_files)} changed doc file(s) checked).')
+          PY

@@ -6,7 +6,7 @@ Tabel ini mencatat **hanya kode yang diperbaiki** untuk perilaku Shell saat Sear
 
 | Nama Fitur | Kode APK | Kode di QT | Keterangan | Status |
 |---|---|---|---|---|
-| Tombol menu menjadi Back saat Search aktif | [SearchFragment.java](../../../SonyMusic/sources/com/sonyericsson/music/search/SearchFragment.java) (drawer indicator BACK + close on home, baris sekitar 319, 402-404, 551-553) | [src/ui/shell/MainWindow.cpp](../../src/ui/shell/MainWindow.cpp#L704-L736), [src/ui/shell/MainWindow.cpp](../../src/ui/shell/MainWindow.cpp#L833-L838) | Saat page Search aktif, ikon menu diganti `ic_arrow_back.png`, drawer dikunci, dan klik menu memanggil `navigateBack()`. Saat keluar dari Search, ikon/lock dikembalikan. | Implemented |
+| Tombol menu menjadi Back saat Search aktif | [SearchFragment.java](../../../SonyMusic/smali/com/sonyericsson/music/search/SearchFragment.smali) (drawer indicator BACK + close on home, baris sekitar 319, 402-404, 551-553) | [src/ui/shell/MainWindow.cpp](../../src/ui/shell/MainWindow.cpp#L704-L736), [src/ui/shell/MainWindow.cpp](../../src/ui/shell/MainWindow.cpp#L833-L838) | Saat page Search aktif, ikon menu diganti `ic_arrow_back.png`, drawer dikunci, dan klik menu memanggil `navigateBack()`. Saat keluar dari Search, ikon/lock dikembalikan. | Implemented |
 | Buka halaman Search dari toolbar action | [options_base_menu.xml](../../../SonyMusic/res/menu/options_base_menu.xml) (`menu_option_search`) | [src/ui/shell/MainWindow.cpp](../../src/ui/shell/MainWindow.cpp#L1177-L1178) | Action search toolbar menavigasi ke `PageSearch`. | Implemented |
 
 ## Catatan
