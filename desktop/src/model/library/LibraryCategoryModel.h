@@ -5,7 +5,7 @@
 class LibraryModel;
 
 // Padanan cursor per halaman MyLibrary (Page.java / MyLibraryFragment.java).
-// LibraryModel (legacy BAG-09 pra-ADR-008, data/backend; TODO: konfirmasi padanan ADR-008) tetap menjadi sumber data; model ini hanya memetakan
+// LibraryModel tetap menjadi sumber data; model ini hanya memetakan
 // baris kategori + sourceRow untuk diputar oleh controller.
 class LibraryCategoryModel : public QAbstractListModel
 {

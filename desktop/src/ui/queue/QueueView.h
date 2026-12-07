@@ -8,7 +8,7 @@ class QLabel;
 class QProgressBar;
 
 // T1-05 Source: listitem_playqueue.xml, listitem_expandable_frame.xml,
-//              PlayqueueProvider, smali/.../playqueue
+// PlayqueueProvider, smali/.../playqueue
 class QueueView : public QWidget
 {
     Q_OBJECT
@@ -17,7 +17,7 @@ public:
     void setModel(LibraryModel *model);
     QListWidget *listWidget() const { return m_queue; }
 
-    // B05-N05/N06: state lokal; wiring PlayerState BLOCKED (BAG-9 ADR-008, legacy BAG-09 backend).
+    // B05-N05/N06: state lokal; wiring PlayerState BLOCKED (backend).
     void setPlayingRow(int row);
     void setPlaying(bool playing);
     void setBuffering(bool buffering);
@@ -32,8 +32,8 @@ public:
 
 signals:
     void trackActivated(int row);       // B05-N04
-    void artistActivated(const QString &artist); // 
-    void albumActivated(const QString &album);   // 
+    void artistActivated(const QString &artist); //
+    void albumActivated(const QString &album);   //
     void saveQueueRequested();          // B05-N02 (aksi backend BLOCKED)
 
 private:

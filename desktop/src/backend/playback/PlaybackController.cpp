@@ -58,7 +58,7 @@ QString repeatModeName(PlaybackController::RepeatMode mode)
 PlaybackController::PlaybackController(QObject *parent)
     : QObject(parent)
 {
-    // ADR-007 (2026-12-04): Audacious-only penuh. Tidak ada fallback Qt Multimedia.
+    // (2026-12-04): Audacious-only penuh. Tidak ada fallback Qt Multimedia.
     m_audtoolAvailable = audtoolAvailable();
     if (!m_audtoolAvailable) {
         reportBackendError(QStringLiteral("Audacious backend required: audtool not found in PATH."));
@@ -267,7 +267,7 @@ void PlaybackController::shutdownAudaciousIfOwned()
     qInfo() << "[PlaybackController] audtool shutdown (owned session, fire-and-forget):" << (sent ? "sent" : "failed-to-start");
 }
 
-// ADR-007 (Audacious-only): Qt Multimedia fallback removed.
+// (Audacious-only): Qt Multimedia fallback removed.
 void PlaybackController::setModel(LibraryModel *model)
 {
     if (m_model == model)
@@ -280,12 +280,12 @@ void PlaybackController::setModel(LibraryModel *model)
     m_pendingAudtoolJump = -1;
     m_preResetPath.clear();
     if (m_model) {
-        // D-B09-NEW-08: capture current path before track reset (scan clears rows).
+        // capture current path before track reset (scan clears rows).
         connect(m_model, &QAbstractItemModel::modelAboutToBeReset, this, [this]() {
             m_preResetPath = m_currentPath;
         });
-        // D-B09-NEW-08: playlist-only mutations emit playlistsChanged(), not
-        // tracksReset(). Only reset/stop playback when the active track is gone.
+        // playlist-only mutations emit playlistsChanged, not
+        // tracksReset. Only reset/stop playback when the active track is gone.
         connect(m_model, &LibraryModel::tracksReset, this, [this]() {
             m_playlistSynced = false;
             m_playlistSyncInFlight = false;
@@ -754,7 +754,7 @@ void PlaybackController::applyAudtoolRepeatMode(RepeatMode mode)
 
 void PlaybackController::playIndex(int index)
 {
-    // BAG-9 / ADR-007 Audacious-only
+    // Audacious-only
     if (!m_audtoolAvailable) {
         reportBackendError(QStringLiteral("Audacious backend required: audtool not found."));
         return;

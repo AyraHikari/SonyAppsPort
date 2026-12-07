@@ -4,7 +4,7 @@
 #include <QVector>
 
 // T1-09 Source: MusicInfoProvider, smali/com/sonyericsson/music/metadata/*
-// ADR-004 Fase 4: backend nyata. Pemindaian direktori + ID3v1/v2 implementasi
+// Fase 4: backend nyata. Pemindaian direktori + ID3v1/v2 implementasi
 // sendiri (tanpa dependensi tag pihak ketiga), memakai API model yang sama
 // seperti yang dipakai GUI sejak fase kerangka.
 class LibraryModel : public QAbstractListModel
@@ -28,7 +28,7 @@ public:
     // Bisa diisi dari env SONY_MUSIC_SCAN_DIRS (dipisah ':' pada Unix).
     void scan(const QStringList &directories);
 
-    // BAG-2 (ADR-008, legacy BAG-02 library) / legacy BAG-09 (pra-ADR-008, data/backend; TODO: konfirmasi padanan ADR-008): 4 playlist pintar (SmartPlaylistUtils.java:19-23, ID 4-7)
+    // (pra-, data/backend; TODO: konfirmasi padanan ): 4 playlist pintar (SmartPlaylistUtils.java:19-23, ID 4-7)
     // + playlist buatan pengguna. filter ALL_NON_HIDDEN = PlaylistsLoader.java:43.
     int playlistCount() const;
     QString playlistNameAt(int row) const;
@@ -51,7 +51,7 @@ public:
 
 signals:
     void scanFinished(int count);
-    // D-B09-NEW-08: track list reset (scan) vs playlist-only mutation.
+    // track list reset (scan) vs playlist-only mutation.
     // PlaybackController/QueueView must not stop playback on playlist-only changes.
     void tracksReset();
     void playlistsChanged();

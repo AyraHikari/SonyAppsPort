@@ -43,28 +43,28 @@
 
 namespace {
 
-// ADR-003: 360x640 dp @2x → 1dp/1sp = 2px.
+// 360x640 dp @2x → 1dp/1sp = 2px.
 constexpr int kDp = 2;
 
 // res/values/styles.xml:690 ?actionBarSize → @dimen/abc_action_bar_default_height_material
-//   (res/values/dimens.xml:5) = 56.0dip. frag_search.xml @id/search_list paddingTop=?actionBarSize.
+// (res/values/dimens.xml:5) = 56.0dip. frag_search.xml @id/search_list paddingTop=?actionBarSize.
 constexpr int kActionBarHeight = 56 * kDp;
 // res/values/styles.xml:759 ?listPreferredItemHeightSmall = 48.0dip
-//   (listitem_search.xml @id/image / @id/context_menu_touch_area).
+// (listitem_search.xml @id/image / @id/context_menu_touch_area).
 constexpr int kSmallItemHeight = 48 * kDp;
 // res/values/styles.xml:757 ?listPreferredItemHeight = 64.0dip
-//   (frag_search.xml @id/empty_search_state minHeight).
+// (frag_search.xml @id/empty_search_state minHeight).
 constexpr int kItemHeight = 64 * kDp;
 // res/values/dimens.xml:225 @dimen/listitem_narrow_padding = 8.0dip
-//   (listitem_search.xml @id/image marginStart/marginEnd).
+// (listitem_search.xml @id/image marginStart/marginEnd).
 constexpr int kNarrowPadding = 8 * kDp;
 // res/values/dimens.xml:228 @dimen/medium_padding = 16.0dip
-//   (frag_search.xml @id/empty_search_state padding=16.0dip).
+// (frag_search.xml @id/empty_search_state padding=16.0dip).
 constexpr int kMediumPadding = 16 * kDp;
 // res/values/dimens.xml:95 @dimen/default_icon_size_small = 24.0dip
-//   (listitem_search.xml @id/context_menu_icon).
+// (listitem_search.xml @id/context_menu_icon).
 constexpr int kIconSmall = 24 * kDp;
-// listitem_search.xml @id/text2 textSize=13.0sp (ADR-006: tema pusat).
+// listitem_search.xml @id/text2 textSize=13.0sp.
 constexpr int kSecondaryFontSize = sony::kTextNotificationSp * sony::kPxPerSp;
 // res/values/dimens.xml:324 @dimen/search_margin_top = 0.0dip,
 // res/values/dimens.xml:325 @dimen/search_margin_left_right = 0.0dip.
@@ -237,7 +237,7 @@ SearchView::SearchView(QWidget *parent)
 {
     setObjectName(QStringLiteral("SearchView"));
 
-    // UIUtils.java:241 -> default tema light; styles.xml:100/ThemeColor.window()
+    // UIUtils.java:241 -> default tema light; styles.xml:100/ThemeColor.window
     // -> light_theme_default_window_background_color (colors.xml:94).
     QPalette lightPalette = palette();
     lightPalette.setColor(QPalette::Window, sony::activeWindowBackground());
@@ -422,13 +422,13 @@ SearchView::SearchView(QWidget *parent)
 
         if (isTrack || isAlbum) {
             QAction *addTo = menu.addAction(QStringLiteral("Add to..."));
-            addTo->setEnabled(false); // BLOCKED BAG-9 (ADR-008, legacy BAG-09 backend)
+            addTo->setEnabled(false); // BLOCKED
         }
         // APK: setEnqueue(z) only when in play queue mode. Desktop has no play queue mode -> hide (ADAPTED).
-        const bool inPlayQueueMode = false; // TODO BAG-4 (ADR-008, legacy BAG-05 playqueue): wire PlaybackController.isInPlayQueueMode
+        const bool inPlayQueueMode = false; // TODO: wire PlaybackController.isInPlayQueueMode
         if (inPlayQueueMode && (isTrack || isAlbum || isArtist)) {
             QAction *enqueue = menu.addAction(QStringLiteral("Add to play queue"));
-            enqueue->setEnabled(false); // BLOCKED BAG-4/BAG-9 (ADR-008, legacy BAG-05 playqueue/BAG-09 backend)
+            enqueue->setEnabled(false); // BLOCKED /
         }
         if (isTrack || isAlbum) {
             QAction *goArtist = menu.addAction(QStringLiteral("Go to artist"));
@@ -454,7 +454,7 @@ SearchView::SearchView(QWidget *parent)
         }
         if (isTrack) {
             QAction *fav = menu.addAction(QStringLiteral("Add to favourites"));
-            fav->setEnabled(false); // BLOCKED BAG-9 (ADR-008, legacy BAG-09 backend)
+            fav->setEnabled(false); // BLOCKED
         }
         {
             QAction *send = menu.addAction(QStringLiteral("Send"));
@@ -592,7 +592,7 @@ void SearchView::applyFilter(const QString &query)
     // APK Search.java:64-107 (per-type gating + match
     // priority), SearchQueryResult.java:84-103 (sort by priority then name,
     // crop 10 per type, toList order Tracks->Artists->Albums). Priority values
-    // from SearchConstants.java:17-23 (VERY_HIGH=4 .. NO_MATCH=-1); delimiters
+    // from SearchConstants.java:17-23 (VERY_HIGH=4.. NO_MATCH=-1); delimiters
     // from Search.java:12 ("[-\\., ]+").
     const auto isDelimiter = [](QChar c) {
         return c == QLatin1Char('-') || c == QLatin1Char('.')
@@ -680,7 +680,7 @@ void SearchView::applyFilter(const QString &query)
     if (artists.size() > 10) artists.resize(10);
     if (albums.size() > 10) albums.resize(10);
 
-    // SearchQueryResult.toList() order: Tracks -> Artists -> Albums.
+    // SearchQueryResult.toList order: Tracks -> Artists -> Albums.
     // SearchAdapter.java: label ARTIST/ALBUM/TRACK pakai strings.xml:904,903,912.
     if (!tracks.isEmpty()) {
         addLabelItem(QStringLiteral("Songs")); // tile_tracks

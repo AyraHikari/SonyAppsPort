@@ -111,7 +111,7 @@ QVector<FoldersView::FolderEntry> FoldersView::buildFolders() const
         e.path = folderPath;
         e.name = QDir(folderPath).dirName();
         if (e.name.isEmpty()) e.name = folderPath;
-        // APK Folder.getPathDisplayName() derives from storage root; desktop minimal: parent path.
+        // APK Folder.getPathDisplayName derives from storage root; desktop minimal: parent path.
         e.pathDisplayName = QFileInfo(folderPath).absolutePath();
         e.artPath = m_model->data(idx, LibraryModel::ArtPathRole).toString();
         out.append(e);

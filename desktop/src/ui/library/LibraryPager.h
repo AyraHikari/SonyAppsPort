@@ -26,7 +26,7 @@ public:
     int indexOfTitle(const QString &title) const;
     int sourceRow(int pageIndex, int row) const;
 
-    // BAG-2 (ADR-008, legacy BAG-02/02p library): state untuk toolbar shell (MainWindow).
+    // state untuk toolbar shell (MainWindow).
     int currentSourcePage() const;
     bool playlistManageMode() const;
     bool albumsGridMode() const;

@@ -5,7 +5,7 @@
 class QEvent;
 class QWidget;
 
-// Lapisan input mouse -> touch untuk viewport Sony (ADR-006).
+// Lapisan input mouse -> touch untuk viewport Sony.
 // Sumber APK: TouchInterceptLayout (@id/content), SwipeView (@id/swipe),
 // SlidingTabLayout, RearrangeableListView.
 //
@@ -20,7 +20,7 @@ public:
 
     explicit TouchGestureFilter(QWidget *root, QObject *parent = nullptr);
 
-    // Ambang gerakan sebelum dianggap swipe: 24px = 12dp @2x (ADR-006).
+    // Ambang gerakan sebelum dianggap swipe: 24px = 12dp @2x.
     void setThreshold(int pixels);
     int threshold() const;
 

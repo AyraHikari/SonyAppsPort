@@ -1,30 +1,20 @@
-# Asset Manager (ADR-008)
+# Asset Manager
 
-Komponen: `AssetManager.h/.cpp`  
-Peran: layer wiring aset **APK Sony asli** (`res/` dekompilasi, read-only) → Qt UI.  
-Status: **ADAPTED**. Perilaku resolve tidak diubah tanpa izin.
+Wiring aset gambar Sony Music ke Qt (sesuai porting).
 
-## Sumber kebenaran
+- Sumber aset: `SonyMusic/res/` dari repo ini (dekompilasi SonyMusic/AppsPort).
+- Aset dibaca langsung dari folder dekompilasi (tanpa salin ke bundle Qt).
+- Lookup default: `SONY_MUSIC_RES_DIR` (default CMake: `../SonyMusic/res`).
+- Manifest (nama logical -> path res): `manifest()` / `manifestJson()`.
+- Kategori: `navigation/`, `playback_controls/`, `library/`, `landing/`, `widget/`, `branding/`.
 
-- Aset: `res/drawable*`, `res/mipmap*`, `res/color*`, `res/values*` (APK dekompilasi).
-- Aturan: `AGENTS.md`, `docs/decisions/ADR-003-mobile-viewport-assets.md`, `docs/decisions/ADR-008-apk-flow-restructure.md`.
+## Peta pakai
 
-## Peta pakai (ADR-008)
+- Navigation (toolbar/menu/search/drawer): `src/ui/shell/MainWindow.cpp`
+- Library (ikon list/grid/menu/empty/header): `src/ui/library/LibraryView.cpp`, `LibraryPager.cpp`, `FoldersView.cpp`
+- Landing/Home: `src/ui/landing/LandingPageView.cpp`
+- Full Player: `src/ui/player/PlayerView.cpp`
+- Miniplayer: `src/ui/miniplayer/MiniPlayer.cpp`
+- Branding icon app: `src/ui/shell/MainWindow.cpp` (window icon), `desktop/com.sonyericsson.music.desktop`, `desktop/CMakeLists.txt` (install hicolor).
 
-| BAG | Area Qt | Contoh aset |
-|---:|---|---|
-| 1 | `ui/landing/*` | header, card, drawer/menu icon terkait landing |
-| 2 | `ui/library/*` | list/grid, tab, icons library |
-| 3 | `ui/search/*` | search icon/background |
-| 4 | `ui/queue/*` | queue icons/indicators |
-| 5 | `ui/player/*` | full player controls, art, background |
-| 6 | `ui/shell/*` | toolbar, drawer, nav icons |
-| 7 | `ui/miniplayer/*` | miniplayer controls/background |
-| 8 | `backend/mpris/*`, `ui/mpris/*` | ikon/status MPRIS (desktop adaptation) |
-| 9 | `backend/playback/*` | tidak dominan aset UI; metadata/art lewat model |
-
-## Catatan edit
-
-- Jangan salin aset APK ke bundle desktop tanpa keputusan.
-- Jangan ubah perilaku resolve tanpa bukti APK + konfirmasi.
-- Untuk aset baru/berubah, catat provenance (path `res/...`, kegunaan, BAG).
+Catatan: lookup aset memilih varian drawable/drawable-xxhdpi/mipmap-* yang ada (quantized ke bucket density). Status "NOT FOUND" berasal dari `manifestJson()`.

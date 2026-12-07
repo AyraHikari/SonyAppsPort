@@ -13,26 +13,26 @@ class QStackedWidget;
 class QWidget;
 
 // T1-02 — struktur sumber (res/ hasil dekompilasi):
-//   res/layout/frag_library_list.xml        -> @id/list (ListView + padding 8dip)
-//   res/layout/frag_library_image_header.xml -> @id/image, @id/defaultImage, @id/details,
-//                                                @id/header_title, @id/subtitle1, @id/subtitle2
-//   res/layout/album_grid.xml               -> @id/list (GridView + padding 4dip)
-//   res/layout/griditem_album.xml           -> @id/image, @id/text1, @id/text2,
-//                                                @id/info_backplate, @id/context_menu_icon
-//   res/layout/listitem_tracks_list.xml, listitem_artists_list.xml,
-//   res/layout/listitem_image_two_textlines.xml -> @id/image, @id/text1, @id/text2
-//   res/layout/listitem_image_two_textlines_checkbox.xml -> @id/checkbox
-//     (PlaylistsAdapter.java:126-143 mode kelola hide/show playlist)
+// res/layout/frag_library_list.xml -> @id/list (ListView + padding 8dip)
+// res/layout/frag_library_image_header.xml -> @id/image, @id/defaultImage, @id/details,
+// @id/header_title, @id/subtitle1, @id/subtitle2
+// res/layout/album_grid.xml -> @id/list (GridView + padding 4dip)
+// res/layout/griditem_album.xml -> @id/image, @id/text1, @id/text2,
+// @id/info_backplate, @id/context_menu_icon
+// res/layout/listitem_tracks_list.xml, listitem_artists_list.xml,
+// res/layout/listitem_image_two_textlines.xml -> @id/image, @id/text1, @id/text2
+// res/layout/listitem_image_two_textlines_checkbox.xml -> @id/checkbox
+// (PlaylistsAdapter.java:126-143 mode kelola hide/show playlist)
 //
-// ADR-003: viewport 720x1280 px = 360x640 dp @2x (1dp = 2px).
-// ADR-004 Fase 4: data berasal dari LibraryModel hasil pemindaian backend.
+// viewport 720x1280 px = 360x640 dp @2x (1dp = 2px).
+// Fase 4: data berasal dari LibraryModel hasil pemindaian backend.
 class LibraryView : public QWidget
 {
     Q_OBJECT
 public:
     explicit LibraryView(QWidget *parent = nullptr);
     void setModel(QAbstractItemModel *model);
-    // Page.java:77-79 getPageTitleResId() — judul header per halaman.
+    // Page.java:77-79 getPageTitleResId — judul header per halaman.
     void setPageTitle(const QString &title);
     // AlbumsFragment.java:80-90 — hanya halaman Albums mendukung grid.
     void setSupportsGrid(bool enabled);
@@ -43,15 +43,15 @@ public:
     // TracksFragment.java:114-118 + listitem_shuffle.xml — header Songs.
     void setShuffleHeader(bool enabled);
 
-    // BAG-2 (ADR-008, legacy BAG-02 library) / Playlists — mode kelola hide/show (PlaylistsFragment.java:199-225,627-633).
-    // DEFERRED: tidak ada playlist DB di legacy BAG-09 (pra-ADR-008, backend/data; TODO: konfirmasi padanan ADR-008) → state in-memory; "Done" tidak persist.
+    // Playlists — mode kelola hide/show (PlaylistsFragment.java:199-225,627-633).
+    // DEFERRED: tidak ada playlist DB di (pra-, backend/data; TODO: konfirmasi padanan ) → state in-memory; "Done" tidak persist.
     void setPlaylistManageMode(bool enabled);
     bool playlistManageMode() const { return m_playlistManageMode; }
     void setPlaylistManagePage(bool enabled);
     void setPlaylistCheckedPaths(const QSet<QString> &paths);
     QSet<QString> playlistCheckedPaths() const { return m_playlistCheckedPaths; }
     void resetPlaylistManageChanges();
-    // BAG-2 (ADR-008, legacy BAG-02/02p library): toolbar shell memicu aksi yang sama dengan tombol inline lama.
+    // toolbar shell memicu aksi yang sama dengan tombol inline lama.
     void triggerEnterPlaylistManage();
     void triggerSavePlaylistManage();
     // Fase A: tab My Library tidak punya frag_library_image_header; judul di toolbar.

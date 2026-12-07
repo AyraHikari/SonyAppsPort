@@ -41,7 +41,7 @@ LibraryPager::LibraryPager(QWidget *parent)
         // MyLibraryFragment tab pages memakai frag_library_list.xml, bukan
         // frag_library_image_header.xml. Judul "My Library" ada di toolbar (A-01).
         view->setHeaderVisible(false);
-        // Page.java:32 → AlbumsFragment.newInstance(i, true); src :80-90.
+        // Page.java:32 → AlbumsFragment.newInstance(i, true); src:80-90.
         view->setSupportsGrid(page == LibraryCategoryModel::Albums);
         // TracksFragment.java:114-118 + listitem_shuffle.xml.
         view->setShuffleHeader(page == LibraryCategoryModel::Songs);
@@ -141,7 +141,7 @@ LibraryPager::LibraryPager(QWidget *parent)
     }
 
     // ActivityProcessPreferenceUtils.java:26,472-485 — pref_key_albums_layout.
-    // APK AlbumsFragment.isAlbumsShownAsGrid(): pref 0 or 1 => grid (default), 2 => list.
+    // APK AlbumsFragment.isAlbumsShownAsGrid: pref 0 or 1 => grid (default), 2 => list.
     const int albumsLayout = QSettings(QStringLiteral("SonyMusic"),
                                        QStringLiteral("Desktop"))
                                  .value(QStringLiteral("pref_key_albums_layout"), 0).toInt();
@@ -172,7 +172,7 @@ QStringList LibraryPager::pageTitles()
         titles.append(QString::fromLatin1(name));
     }
 
-    // Page.java:89-104 getEnabledPages(): daftar kustom bila tersedia.
+    // Page.java:89-104 getEnabledPages: daftar kustom bila tersedia.
     const QString custom = QSettings(QStringLiteral("SonyMusic"), QStringLiteral("Desktop"))
                                .value(QStringLiteral("pref_key_customize_my_library_value"))
                                .toString();

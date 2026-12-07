@@ -7,7 +7,7 @@
 
 #include "model/library/LibraryModel.h"
 
-// BAG-9 (ADR-008) / ADR-007: Audacious-only penuh.
+// : Audacious-only penuh.
 // GUI Sony tetap 100%; backend playback/control memakai Audacious/audtool.
 // Tidak ada fallback Qt Multimedia. Jika audacious/audtool tidak tersedia,
 // error/status dilaporkan secara eksplisit.
@@ -86,7 +86,7 @@ private:
     RepeatMode m_repeatMode = RepeatAll;
     bool m_shuffle = false;
 
-    // D-B09-NEW-08: for track-reset resume by path (model rows replaced on scan).
+    // for track-reset resume by path (model rows replaced on scan).
     QString m_currentPath;
     QString m_preResetPath;
 
@@ -109,7 +109,7 @@ private:
     bool m_playlistSyncInFlight = false;
     int m_pendingAudtoolJump = -1;
 
-    // Phase 4 UI wiring state (BAG-9 ADR-008, legacy BAG-09 backend): dedupe by state to avoid duplicate emits.
+    // Phase 4 UI wiring state (backend): dedupe by state to avoid duplicate emits.
     bool m_buffering = false;
     qreal m_volume = 1.0;
     int m_trackCount = 0;

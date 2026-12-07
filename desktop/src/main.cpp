@@ -15,7 +15,7 @@
 namespace {
 QIcon loadSonyAppIcon()
 {
-    // Multi-size app icon dari mipmap Sony nyata (ADR-003/ADR-007). Ukuran
+    // Multi-size app icon dari mipmap Sony nyata. Ukuran
     // diverifikasi: hdpi=72, xhdpi=96, xxhdpi=144, xxxhdpi=192.
     QIcon icon;
     const QString resDir = QStringLiteral(SONY_MUSIC_RES_DIR);
@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
 {
     // Presentasi jendela dipsesuaikan permintaan pengguna: 45% dari 720x1280.
     // Ini HANYA skala tampilan; viewport logis/widget tetap 720x1280 (9:16)
-    // seperti ADR-003. Skrip bukti menimpa ini dengan QT_SCALE_FACTOR=1 agar
+    // seperti. Skrip bukti menimpa ini dengan QT_SCALE_FACTOR=1 agar
     // koordinat klik 720x1280 tetap reproducible.
     if (!qEnvironmentVariableIsSet("QT_SCALE_FACTOR")) {
         const QByteArray scale = qgetenv("SONY_MUSIC_WINDOW_SCALE");
@@ -80,11 +80,11 @@ int main(int argc, char *argv[])
     }
 
     // Font Android dari APK (DroidSans.ttf / Roboto) dipakai untuk seluruh
-    // widget; ukuran body 14sp = 28px pada viewport 720x1280 (ADR-006).
+    // widget; ukuran body 14sp = 28px pada viewport 720x1280.
     sony::installApplicationFont();
     app.setFont(sony::font(sony::kTextBodySp));
 
-    // APK wiring: UIUtils.isUseDarkTheme() baca KEY_PREF_THEME (default light).
+    // APK wiring: UIUtils.isUseDarkTheme baca KEY_PREF_THEME (default light).
     // ThemeColor.themeSwitch memilih token light/dark. (UIUtils.java:240, ThemeColor.java)
     QSettings themeSettings;
     sony::setDarkTheme(themeSettings.value(QStringLiteral("theme/dark"), false).toBool());

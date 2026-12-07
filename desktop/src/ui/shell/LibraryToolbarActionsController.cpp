@@ -119,7 +119,7 @@ void LibraryToolbarActionsController::update()
     if (m_overflowMenu) {
         m_overflowMenu->clear();
         if (onPlayer) {
-            // APK player_options.xml overflow; blocked=disabled (BAG-9 ADR-008, legacy BAG-09 backend/feature).
+            // APK player_options.xml overflow; blocked=disabled (backend/feature).
             auto addDisabled = [this](const QString &text) {
                 QAction *a = m_overflowMenu->addAction(text);
                 a->setEnabled(false);

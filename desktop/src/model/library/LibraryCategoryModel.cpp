@@ -347,7 +347,7 @@ void LibraryCategoryModel::rebuild()
             QStringList keys = seen.keys();
             // 02c: LibraryArtistsQueryParams.java:12,51-52 dan
             // LibraryAlbumsQueryParams.java:14,40 mengurutkan COLLATE NOCASE.
-            // QHash::keys() tidak berurutan, jadi diurutkan eksplisit.
+            // QHash::keys tidak berurutan, jadi diurutkan eksplisit.
             std::sort(keys.begin(), keys.end(), [](const QString &a, const QString &b) {
                 return a.compare(b, Qt::CaseInsensitive) < 0;
             });

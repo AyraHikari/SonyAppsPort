@@ -31,7 +31,7 @@ void SettingsView::wireClearAudioBehavior()
             const bool on = m_clearAudioCb->isChecked();
             m_soundEnhRow->setEnabled(!on);
             m_soundEnhRow->setStyleSheet(on ? QStringLiteral("QWidget { color: %1; }").arg(sony::activeSecondaryText().name(QColor::HexArgb)) : QString());
-            // A6/D-B09-NEW-07a: ADR-007 padanan Sony ClearAudio+ -> Audacious equalizer
+            // A6/-07a: padanan Sony ClearAudio+ -> Audacious equalizer
             // (ADAPTED, desktop-limited). Kirim audtool hanya bila backend audtool
             // aktif/tersedia; Qt fallback/default atau audtool unavailable => no-op
             // jujur (tanpa side effect command), agar tidak ada klaim palsu.

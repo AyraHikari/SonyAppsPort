@@ -20,17 +20,17 @@ class QSystemTrayIcon;
 class QTabBar;
 
 // T1-01 Source: MusicActivity, res/layout/music.xml (layout-v21),
-//               frag_navigation_drawer.xml, app_bar.xml, sliding_tab_layout.xml,
-//               navigation_drawer_item.xml, navigation_drawer_top_item.xml
+// frag_navigation_drawer.xml, app_bar.xml, sliding_tab_layout.xml,
+// navigation_drawer_item.xml, navigation_drawer_top_item.xml
 // Warna/dimensi/string di-resolve dari res/values/{colors,dimens,styles,strings}.xml
-// sesuai AppTheme pada AndroidManifest.xml; aset diambil lewat AssetManager (ADR-003).
-// ADR-006: lapisan sentuhan mouse + navigasi back tanpa mengubah hierarki widget.
+// sesuai AppTheme pada AndroidManifest.xml; aset diambil lewat AssetManager.
+// lapisan sentuhan mouse + navigasi back tanpa mengubah hierarki widget.
 class FoldersView;
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    // ADR-008 BAG-6: padanan container MusicFragmentManager (ADAPTED ke QStackedWidget).
+    // padanan container MusicFragmentManager (ADAPTED ke QStackedWidget).
     // 0 LandingPageFragment, 1 MyLibraryFragment, 2 SearchFragment,
     // 3 Playqueue/Queue UI, 4 PlayerFragment (full screen), 5 Settings (desktop).
     enum StackPage {
@@ -52,12 +52,12 @@ protected:
 private slots:
     void handleSwipe(TouchGestureFilter::SwipeDirection direction,
                      QPoint start, QPoint end);
-    // BAG-1 (ADR-008, legacy BAG-01 01i landing header scroll) / D-B01-13/15: LandingPageFragment.TransparentHeaderToolbarScroller.
+    // 15: LandingPageFragment.TransparentHeaderToolbarScroller.
     // MW-D1: toolbar scroll/colorize diekstrak ke ToolbarScrollController.
 
 private:
     void navigateBack();
-    // ADR-008 BAG-6/BAG-5: padanan navigasi terpusat.
+    // : padanan navigasi terpusat.
     // APK: MusicUtils.openPlayerFragment (MusicUtils.java:157,160,164) -> buka PlayerFragment.
     // APK: MusicFragmentManager mengganti container content/content_full_screen + back stack.
     // Qt adaptation: QStackedWidget page index + simple history stack.
@@ -69,7 +69,7 @@ private:
     void openFolders();
 
     TouchGestureFilter *m_gesture = nullptr;
-    QWidget *m_appBar = nullptr;               // @id/app_bar_wrap (overlay, D-B01-13)
+    QWidget *m_appBar = nullptr;               // @id/app_bar_wrap (overlay, )
     QWidget *m_appBarPlaceholder = nullptr;    // reserve flow space; no reflow on hide
     class ToolbarScrollController *m_toolbarScroll = nullptr; // MW-D1 Qt adaptation
     SearchToolbarHost m_searchToolbarHost;                   // MW-D5 Qt adaptation
@@ -86,7 +86,7 @@ private:
     void setupTrayIcon();
 
     QStackedWidget *m_stack = nullptr;
-    QList<int> m_navHistory; // ADR-008 BAG-6: simple back stack (adaptasi MusicFragmentManager)
+    QList<int> m_navHistory; // simple back stack (adaptasi MusicFragmentManager)
     QTabBar *m_tabs = nullptr;
     QWidget *m_drawer = nullptr;
     class NavigationDrawerController *m_navDrawer = nullptr; // MW-D2 / 02m

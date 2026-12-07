@@ -1,4 +1,4 @@
-// ADR-008: wiring aset APK (res/) -> Qt. Perilaku resolve tidak diubah; komentar
+// wiring aset APK (res/) -> Qt. Perilaku resolve tidak diubah; komentar
 // diselaraskan dengan peta BAG baru. Lihat docs/porting/RESTRUCTURE_APK_FLOW_MAIN.md.
 #include "AssetManager.h"
 
@@ -110,7 +110,7 @@ QString extOf(const QString &fileName)
 AssetManager::ResourceKind kindFromExtAndTag(const QString &ext, const QString &xmlRootTag)
 {
     if (ext == QStringLiteral("png")) {
-        // .9.png is handled by caller by filename; ext here is png.
+        //.9.png is handled by caller by filename; ext here is png.
         return AssetManager::ResourceKind::RasterImage;
     }
     if (ext == QStringLiteral("jpg") || ext == QStringLiteral("jpeg") || ext == QStringLiteral("webp")) {
@@ -225,7 +225,7 @@ void ensureIndexLocked()
             c.q = q;
             if (fileName.endsWith(QStringLiteral(".9.png"))) {
                 c.kind = AssetManager::ResourceKind::NinePatch;
-                c.baseName = fileName.left(fileName.size() - 6); // remove .9.png
+                c.baseName = fileName.left(fileName.size() - 6); // remove.9.png
                 c.ext = QStringLiteral("9.png");
             } else if (c.ext == QStringLiteral("xml")) {
                 c.kind = kindFromExtAndTag(c.ext, readXmlRootTag(c.path));
@@ -233,7 +233,7 @@ void ensureIndexLocked()
                 c.kind = kindFromExtAndTag(c.ext, QString());
             }
             gIndex.byKey[keyFor(q.type, c.baseName)].push_back(c);
-            // Also index by full filename without only .9 special? keep baseName canonical.
+            // Also index by full filename without only.9 special? keep baseName canonical.
         }
     }
 }
@@ -728,7 +728,7 @@ QString AssetManager::resourceRoot()
         return configured;
     }
 #endif
-    // Fallback untuk layout repo AppsPort: desktop/build/... -> ../../SonyMusic/res
+    // Fallback untuk layout repo AppsPort: desktop/build/... ->../../SonyMusic/res
     const QString appDir = QCoreApplication::applicationDirPath();
     const QString appsPortRes = QDir::cleanPath(appDir + QStringLiteral("/../../SonyMusic/res"));
     if (QDir(appsPortRes).exists()) {
@@ -740,7 +740,7 @@ QString AssetManager::resourceRoot()
 AssetManager::DeviceConfig AssetManager::defaultDeviceConfig()
 {
     DeviceConfig c;
-    c.densityDpi = 320;      // xhdpi baseline per ADR-003
+    c.densityDpi = 320;      // xhdpi baseline per
     c.smallestWidthDp = 360; // 720 / 2
     c.orientation = QStringLiteral("port");
     c.uiModeNight = QStringLiteral("notnight"); // Light default per UIUtils/PROJECT_STATUS
@@ -772,7 +772,7 @@ AssetManager::ResolveResult AssetManager::resolve(const QString &name, const QSt
                                                   const DeviceConfig &config)
 {
     QMutexLocker lock(&gMutex);
-    // Default-constructed DeviceConfig() == header default; treat as "use active config".
+    // Default-constructed DeviceConfig == header default; treat as "use active config".
     const DeviceConfig headerDefault;
     const bool isHeaderDefault = (config.densityDpi == headerDefault.densityDpi
                                   && config.smallestWidthDp == headerDefault.smallestWidthDp
@@ -796,7 +796,7 @@ QString AssetManager::findDrawable(const QString &name)
     if (name.isEmpty()) return {};
     const ResolveResult r = resolve(name, QStringLiteral("drawable"), deviceConfig());
     if (!r.ok()) return {};
-    // Backward compat: callers use path for QPixmap/stylesheet url(). Prefer
+    // Backward compat: callers use path for QPixmap/stylesheet url. Prefer
     // raster/nine-patch; if resolved to XML, try to find a raster candidate.
     if (r.kind == ResourceKind::RasterImage || r.kind == ResourceKind::NinePatch)
         return r.resolvedPath;

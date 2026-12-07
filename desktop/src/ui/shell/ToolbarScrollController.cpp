@@ -19,7 +19,7 @@ namespace {
 constexpr int kDp = 2;
 constexpr int kActionBarSize = 56 * kDp; // ?actionBarSize -> @dimen/abc_action_bar_default_height_material (app_bar.xml)
 constexpr int kLandingTopPaddingDp = 175; // @dimen/landing_page_top_padding (landing_page_top_padding.xml)
-constexpr int kTopPaddingPx = kLandingTopPaddingDp * kDp; // top_paddingView.getBottom() = 350px
+constexpr int kTopPaddingPx = kLandingTopPaddingDp * kDp; // top_paddingView.getBottom = 350px
 constexpr int kToolbarSnapMs = 300; // ViewPropertyAnimator default (ToolbarControl.java:334-343 animateTo)
 constexpr int kColorizeMs = 400;    // ToolbarControl.java:25 COLORIZE_ANIMATION_DURATION
 constexpr int kTextAnimationMs = 200; // ToolbarControl.java:26 COLORIZE_TEXT_ANIMATION_DURATION
@@ -103,7 +103,7 @@ ToolbarScrollController::ToolbarScrollController(QWidget *appBar, QObject *paren
                 }
             });
 
-    // ShadowLayout.java:15,69-84 + ToolbarWrap.getBoundsForShadow() (di bawah toolbar_wrap).
+    // ShadowLayout.java:15,69-84 + ToolbarWrap.getBoundsForShadow (di bawah toolbar_wrap).
     // Qt adaptation: shadow dipisah sebagai widget sibling di bawah app_bar (bukan QGraphicsDropShadowEffect
     // pada seluruh appBar) untuk menghindari artefak buffer efek pada overlay transparan.
     if (auto *parent = m_appBar->parentWidget()) {
@@ -162,7 +162,7 @@ void ToolbarScrollController::syncForStackPage(int stackIndex)
     }
     if (stackIndex == 0) {
         // APK TransparentHeaderToolbarScroller.<init> OnPreDrawListener (LandingPageFragment.java:902-915):
-        // if (getPaddingOffset() < 0) setAppBarColorized(true) else setAppBarTransparent().
+        // if (getPaddingOffset < 0) setAppBarColorized(true) else setAppBarTransparent.
         // Qt adaptation: gunakan m_landingScrollY terkini saat kembali ke Home; ini menjaga
         // state saat scroll sudah melewati header. Jika scroll belum diketahui, default top = transparan.
         const int paddingOffset = landingPaddingOffset(m_landingScrollY);
@@ -178,20 +178,20 @@ void ToolbarScrollController::syncForStackPage(int stackIndex)
     setAppBarColorized(true);
 }
 
-// D-B01-13/15 — port ToolbarControl + LandingPageFragment.TransparentHeaderToolbarScroller.
+// 15 — port ToolbarControl + LandingPageFragment.TransparentHeaderToolbarScroller.
 // Sumber APK: ToolbarControl.java:25,26,210-219,229-283,334-348;
-//             LandingPageFragment.java:884-997; ShadowLayout.java:15,61-89.
+// LandingPageFragment.java:884-997; ShadowLayout.java:15,61-89.
 int ToolbarScrollController::landingPaddingOffset(int scrollY) const
 {
     // LandingPageFragment.java:991-996 getPaddingOffset:
-    // topPaddingView.getBottom() - recyclerView.getScrollY() - appBarHeight()
-    // topPaddingView.getBottom() = landing_page_top_padding = 350px (@2x).
+    // topPaddingView.getBottom - recyclerView.getScrollY - appBarHeight
+    // topPaddingView.getBottom = landing_page_top_padding = 350px (@2x).
     return kTopPaddingPx - scrollY - kActionBarSize;
 }
 
 int ToolbarScrollController::toolbarHeight() const
 {
-    // ToolbarControl.java:350-352 getToolbarHeight()
+    // ToolbarControl.java:350-352 getToolbarHeight
     return kActionBarSize;
 }
 
@@ -247,7 +247,7 @@ void ToolbarScrollController::animateTo(float fraction)
 
 void ToolbarScrollController::setToolbarShadowAlpha(float alpha)
 {
-    // ToolbarControl.java:245-248: cancelShadowAnimation(); setShadowAlpha(f)
+    // ToolbarControl.java:245-248: cancelShadowAnimation; setShadowAlpha(f)
     // APK ShadowLayout.setShadowAlpha(float f): mShadow.setAlpha(255*f), mShadowAlpha=f.
     // Qt adaptation: alpha shadow dipetakan ke 0..kShadowAlphaFull pada widget shadow terpisah
     // (bukan QGraphicsDropShadowEffect pada seluruh appBar).
@@ -265,7 +265,7 @@ void ToolbarScrollController::setToolbarShadowAlpha(float alpha)
 void ToolbarScrollController::animateToolbarShadowAlpha(float alpha)
 {
     // ToolbarControl.java:250-252 -> ShadowLayout.animateShadowAlpha(SHADOW_ANIMATION_DURATION, f)
-    // ShadowLayout.java:69-84: guard getTargetAlpha()==f; cancel; animate dari alpha saat ini.
+    // ShadowLayout.java:69-84: guard getTargetAlpha==f; cancel; animate dari alpha saat ini.
     // Qt adaptation: animasi alpha pada widget shadow terpisah di bawah appBar.
     if (!m_shadowAlphaAnimation || !m_shadowWidget) return;
     const qreal clamped = qBound(0.0, static_cast<qreal>(alpha), 1.0);
@@ -286,8 +286,8 @@ void ToolbarScrollController::animateToolbarShadowAlpha(float alpha)
 
 void ToolbarScrollController::setToolbarColorized(bool colorized)
 {
-    // ToolbarControl.java:275-277: setColorWithAnimation(z ? mColorMaterialPrimary : 0, 400ms)
-    // BackgroundColorDrawable.setColorWithAnimation: guard getTargetColor()==i.
+    // ToolbarControl.java:275-277: setColorWithAnimation(z ? mColorMaterialPrimary: 0, 400ms)
+    // BackgroundColorDrawable.setColorWithAnimation: guard getTargetColor==i.
     if (!m_appBar || !m_colorizeAnimation) {
         return;
     }
@@ -304,7 +304,7 @@ void ToolbarScrollController::setToolbarColorized(bool colorized)
 
 void ToolbarScrollController::setStatusBarColorized(bool colorized)
 {
-    // ToolbarControl.java:271-273: setColorWithAnimation(z ? mStatusBarColor : 0, 400ms)
+    // ToolbarControl.java:271-273: setColorWithAnimation(z ? mStatusBarColor: 0, 400ms)
     // APK view: app_bar.xml:4 status_bar_color height=0.0dip; ThemeColor.statusBar = #fffcfcfc (light).
     // Qt desktop: MainWindow.cpp membuat status_bar_color 0px+hidden (tidak ada status bar Android nyata).
     // Batasan nyata framework/desktop: animasi warna tetap dijalankan pada widget 0px agar logika/pemanggilan
@@ -326,8 +326,8 @@ void ToolbarScrollController::setStatusBarColorized(bool colorized)
 void ToolbarScrollController::startToolbarTextAnimation(bool colorized)
 {
     // ToolbarControl.java:279-283: animateTextAlpha(z ? 0:255, z ? 255:0, 200ms)
-    // colorized=true  -> from 0   to 255 : judul muncul saat toolbar jadi solid.
-    // colorized=false -> from 255 to 0   : judul tersembunyi saat toolbar transparan di atas hero LandingPage.
+    // colorized=true -> from 0 to 255: judul muncul saat toolbar jadi solid.
+    // colorized=false -> from 255 to 0: judul tersembunyi saat toolbar transparan di atas hero LandingPage.
     // Qt adaptation: QGraphicsOpacityEffect pada QLabel#appBarTitle (bukan SpannableString/MutableAlphaSpan).
     // Mekanisme framework berbeda, perilaku/arah/timing (200ms) disamakan.
     if (!m_titleLabel || !m_titleOpacity || !m_textAnimation) {
@@ -379,7 +379,7 @@ void ToolbarScrollController::setAppBarColorized(bool colorized)
         m_textColorized = true;
         if (m_titleOpacity) m_titleOpacity->setOpacity(1.0);
     } else {
-        // ToolbarControl.java:210-219 setAppBarTransparent()
+        // ToolbarControl.java:210-219 setAppBarTransparent
         setToolbarShadowAlpha(0.0f);
         if (m_statusBarAnimation) m_statusBarAnimation->stop();
         if (m_colorizeAnimation) m_colorizeAnimation->stop();
@@ -482,7 +482,7 @@ bool ToolbarScrollController::eventFilter(QObject *watched, QEvent *event)
 void ToolbarScrollController::handleLandingScroll(int dy, int scrollY)
 {
     // APK LandingPageFragment.TransparentHeaderToolbarScroller.onScrollStart (927-929):
-    // getControl().getToolbarWrapper().animate().cancel();
+    // getControl.getToolbarWrapper.animate.cancel;
     // Qt adaptation: cancel animasi translasi saat burst scroll baru dimulai.
     if (!m_landingScrollDragging || m_landingScrollState == 0) {
         if (m_appBarAnimation && m_appBarAnimation->state() == QAbstractAnimation::Running) {
@@ -492,7 +492,7 @@ void ToolbarScrollController::handleLandingScroll(int dy, int scrollY)
         m_animateTargetFraction = m_toolbarTranslationY;
     }
 
-    // Estimasi velocity untuk snap fling (APK VelocityTracker.getYVelocity()).
+    // Estimasi velocity untuk snap fling (APK VelocityTracker.getYVelocity).
     // Qt adaptation: APK mendapat velocity dari MotionEvent/VelocityTracker; di Qt
     // dihitung dari delta scroll/time.
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
@@ -523,7 +523,7 @@ void ToolbarScrollController::onScrollEnd(bool isFling, float velocityY)
     m_pendingScrollEnd = false;
 
     const int paddingOffset = landingPaddingOffset(m_landingScrollY);
-    const int translationY = m_toolbarTranslationY; // 955: (int) toolbarWrapper.getTranslationY()
+    const int translationY = m_toolbarTranslationY; // 955: (int) toolbarWrapper.getTranslationY
 
     // 956-958
     if (paddingOffset > 0) {
@@ -558,7 +558,7 @@ void ToolbarScrollController::handleLandingScrollIdle(int scrollY)
     m_landingScrollY = scrollY;
 
     // APK onScrollEnd menerima (z=isFling, f=yVelocity).
-    // VelocityTracker.getYVelocity() Android: positif = jari bergerak turun.
+    // VelocityTracker.getYVelocity Android: positif = jari bergerak turun.
     // Estimasi Qt m_scrollVelocityY: dy positif = konten scroll turun (jari naik) -> kebalikan tanda.
     const bool isFling = qAbs(m_scrollVelocityY) > 500.0f;
     const float apkVelocityY = -m_scrollVelocityY;

@@ -52,7 +52,7 @@ public:
     using QListView::setViewportMargins;
 };
 
-// ADR-003: 360x640 dp @2x → 1dp/1sp = 2px.
+// 360x640 dp @2x → 1dp/1sp = 2px.
 constexpr int kDp = 2;
 
 // res/values/dimens.xml:226 @dimen/listitem_standard_padding = 16.0dip
@@ -65,7 +65,7 @@ constexpr int kHeaderArt = 136 * kDp;
 // frag_library_image_header.xml @id/details layout_marginStart.
 constexpr int kNarrowPadding = 8 * kDp;
 // res/values/dimens.xml:198 @dimen/header_view_font_size = 20.0sp
-// frag_library_image_header.xml @id/header_title textSize (ADR-006: tema pusat).
+// frag_library_image_header.xml @id/header_title textSize.
 constexpr int kHeaderFontSize = sony::kTextHeaderSp * sony::kPxPerSp;
 // res/values/dimens.xml:97 @dimen/default_list_vertical_padding = 8.0dip
 // frag_library_list.xml @id/list paddingTop/paddingBottom.
@@ -96,9 +96,9 @@ constexpr int kGridColumns = 2;
 constexpr int kGridHorizontalSpacing = 1 * kDp;
 
 // Theme-aware (ThemeColor.themeSwitch / active mode).
-inline QColor kTextPrimary() { return sony::activePrimaryText(); }   // :105/:53
-inline QColor kTextSecondary() { return sony::activeSecondaryText(); } // :109/:57
-inline QColor kWindowBackground() { return sony::activeMaterialPrimary2(); } // :104/:52
+inline QColor kTextPrimary() { return sony::activePrimaryText(); }   // 105/:53
+inline QColor kTextSecondary() { return sony::activeSecondaryText(); } // 109/:57
+inline QColor kWindowBackground() { return sony::activeMaterialPrimary2(); } // 104/:52
 
 // res/values/strings.xml:611 @string/music_my_library = "My Library".
 const QString kLibraryTitle = QStringLiteral("My Library");
@@ -196,10 +196,10 @@ void drawTwoLines(QPainter *painter, const QRect &rect, const QString &first,
 }
 
 // Item delegate memetakan:
-//  - list:  listitem_tracks_list.xml / listitem_artists_list.xml /
-//           listitem_image_two_textlines.xml (@id/image 64dip + @id/text1 + @id/text2)
-//  - grid:  griditem_album.xml (@id/image square + @id/info_backplate 54dip +
-//           @id/text1 + @id/text2 + @id/context_menu_touch_area 32dip)
+// - list: listitem_tracks_list.xml / listitem_artists_list.xml /
+// listitem_image_two_textlines.xml (@id/image 64dip + @id/text1 + @id/text2)
+// - grid: griditem_album.xml (@id/image square + @id/info_backplate 54dip +
+// @id/text1 + @id/text2 + @id/context_menu_touch_area 32dip)
 class LibraryItemDelegate : public QStyledItemDelegate
 {
 public:
@@ -208,7 +208,7 @@ public:
     {
     }
 
-    // PlaylistsAdapter.java:395-400 setIsManageMode() + :189-192 bind per path.
+    // PlaylistsAdapter.java:395-400 setIsManageMode +:189-192 bind per path.
     void setManageMode(bool enabled, const QSet<QString> &checkedPaths)
     {
         m_manageMode = enabled;
@@ -397,7 +397,7 @@ LibraryView::LibraryView(QWidget *parent)
 
     // 02a: frag_library_image_header.xml HANYA dipakai fragment drill-down
     // (AlbumFragment.java:146, ArtistFragment.java:209, GenreFragment.java:194).
-    // LibraryListFragment.java:286-288 memberi getHeaderView() = null pada
+    // LibraryListFragment.java:286-288 memberi getHeaderView = null pada
     // 5 tab tingkat atas → gambar m_header disembunyikan, objek tetap ada untuk
     // traceability (§5).
     m_headerArt = new QLabel(m_header);
@@ -449,7 +449,7 @@ LibraryView::LibraryView(QWidget *parent)
     detailsLayout->addWidget(m_subtitle2);
 
     // ---- res/menu/mymusic.xml:7 @id/menu_option_change_album_view ----
-    // Satu item pengalih tampilan (keputusan C2 legacy BAG-02, ADR-008 BAG-2 library). Judul berganti
+    // Satu item pengalih tampilan (keputusan C2, library). Judul berganti
     // Show grid / Show list sesuai AlbumsFragment.java:174-175. Tanpa ikon:
     // ic_sort.png pada mymusic.xml:4 adalah item sort_order_option, bukan ini.
     auto *viewToggleLayout = new QHBoxLayout();
@@ -508,8 +508,8 @@ LibraryView::LibraryView(QWidget *parent)
     root->addWidget(m_shuffleHeader);
 
     // ---- res/layout/listitem_create_playlist.xml:4-5 (hanya tab Playlists) ----
-    // PlaylistsFragment.java:472-473 addHeader(getCreateNewPlaylistHeaderView(),
-    // !mIsManageMode, -2); klik :483-486 → PlaylistActions.java:91-94.
+    // PlaylistsFragment.java:472-473 addHeader(getCreateNewPlaylistHeaderView,
+    // !mIsManageMode, -2); klik:483-486 → PlaylistActions.java:91-94.
     // Bukan item menu: ini m_header baris di dalam list.
     m_createPlaylistHeader = new QPushButton(this);
     m_createPlaylistHeader->setObjectName(QStringLiteral("listitem_create_playlist"));
@@ -538,7 +538,7 @@ LibraryView::LibraryView(QWidget *parent)
 
     // ---- res/layout/listitem_no_content.xml:2-4 ----
     // LibraryListFragment.java:105-106 memasang View ini sebagai m_header list;
-    // teks dari getNoContentText() (":133-135" → strings.xml:766).
+    // teks dari getNoContentText (":133-135" → strings.xml:766).
     m_emptyState = new QWidget(this);
     m_emptyState->setObjectName(QStringLiteral("listitem_no_content"));
     auto *emptyLayout = new QVBoxLayout(m_emptyState);
@@ -843,7 +843,7 @@ LibraryView::LibraryView(QWidget *parent)
                 }
             }
         }
-        // T-B02-NEW-12 / D-B02-44: music_share_media_option="Share" (ADAPTED desktop).
+        // music_share_media_option="Share" (ADAPTED desktop).
         // APK share intent -> desktop: salin path ke clipboard.
         // APK: Artist/Album/Playlist(user)/Track punya Share/Send; Genre/Smart/Folder tidak.
         {
@@ -925,7 +925,7 @@ void LibraryView::setModel(QAbstractItemModel *model)
 void LibraryView::setPageTitle(const QString &title)
 {
     // MyLibraryNavigationMenuItem.java:21 + strings.xml:611 — judul fragment
-    // library tetap "My Library"; Page.getPageTitleResId() adalah judul TAB
+    // library tetap "My Library"; Page.getPageTitleResId adalah judul TAB
     // (SlidingTabLayout.java:129), bukan judul m_header.
     setObjectName(QStringLiteral("page_%1").arg(title));
     updatePlaylistManageUi();
@@ -934,7 +934,7 @@ void LibraryView::setPageTitle(const QString &title)
 void LibraryView::setSupportsGrid(bool enabled)
 {
     m_supportsGrid = enabled;
-    // BAG-2 (ADR-008, legacy BAG-02/02p library): Show list/grid pindah ke overflow toolbar (mymusic.xml:7).
+    // Show list/grid pindah ke overflow toolbar (mymusic.xml:7).
     if (m_viewToggle) m_viewToggle->setVisible(false);
     if (!enabled) {
         showListMode();
@@ -1013,7 +1013,7 @@ void LibraryView::setShuffleHeader(bool enabled)
     }
 }
 
-// ---- BAG-2 (ADR-008, legacy BAG-02 library): mode kelola playlist (PlaylistsFragment.java:199-225,627-660) ----
+// ----: mode kelola playlist (PlaylistsFragment.java:199-225,627-660) ----
 
 void LibraryView::setPlaylistManagePage(bool enabled)
 {
@@ -1057,8 +1057,8 @@ void LibraryView::onManagePlaylistsClicked()
 
 void LibraryView::onManagePlaylistsSaveClicked()
 {
-    // PlaylistsFragment.java:630-633 → persistChanges(); reload(false, false).
-    // DEFERRED: legacy BAG-09 (pra-ADR-008, backend/data) beku, tidak ada DB/is_hidden; state in-memory saja. TODO: konfirmasi padanan ADR-008.
+    // PlaylistsFragment.java:630-633 → persistChanges; reload(false, false).
+    // DEFERRED: (pra-, backend/data) beku, tidak ada DB/is_hidden; state in-memory saja. TODO: konfirmasi padanan.
     emit playlistManageSaved();
     setPlaylistManageMode(false);
 }
@@ -1075,7 +1075,7 @@ void LibraryView::triggerSavePlaylistManage()
 
 void LibraryView::updatePlaylistManageUi()
 {
-    // BAG-2 (ADR-008, legacy BAG-02/02p library): Manage/Done pindah ke toolbar shell (mymusic.xml:5-6,
+    // Manage/Done pindah ke toolbar shell (mymusic.xml:5-6,
     // showAsAction never/always). Tombol inline C2 disembunyikan.
     if (m_manageToggleBtn) {
         m_manageToggleBtn->setVisible(false);
@@ -1093,7 +1093,7 @@ void LibraryView::updatePlaylistManageUi()
     }
     if (m_title) {
         // in detail the header title is the detail key
-        // (artist/album name, set by enterDetail()); do not overwrite it here.
+        // (artist/album name, set by enterDetail); do not overwrite it here.
         m_title->setText(m_playlistManageMode ? kManagePlaylists
                            : (m_inDetail ? m_detailKey : kLibraryTitle));
     }

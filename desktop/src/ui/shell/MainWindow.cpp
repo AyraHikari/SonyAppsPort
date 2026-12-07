@@ -62,7 +62,7 @@
 namespace {
 QIcon loadSonyAppIcon()
 {
-    // Multi-size app icon dari mipmap Sony nyata (ADR-003/ADR-007). Ukuran
+    // Multi-size app icon dari mipmap Sony nyata. Ukuran
     // diverifikasi: hdpi=72, xhdpi=96, xxhdpi=144, xxxhdpi=192.
     QIcon icon;
     const QString resDir = QStringLiteral(SONY_MUSIC_RES_DIR);
@@ -93,7 +93,7 @@ QIcon loadSonyAppIcon()
     return icon;
 }
 
-// ADR-003: 720x1280 px = 360x640 dp @2x, jadi 1 dp = 2 px.
+// 720x1280 px = 360x640 dp @2x, jadi 1 dp = 2 px.
 constexpr int kDp = 2;
 constexpr int kViewportWidth = 720;
 constexpr int kViewportHeight = 1280;
@@ -102,9 +102,9 @@ constexpr int kViewportHeight = 1280;
 constexpr int kDrawerWidth = 288 * kDp;             // @dimen/navigation_drawer_width
 constexpr int kActionBarSize = 56 * kDp;            // ?actionBarSize -> @dimen/abc_action_bar_default_height_material (app_bar.xml)
 constexpr int kLandingTopPaddingDp = 175;            // @dimen/landing_page_top_padding (landing_page_top_padding.xml)
-constexpr int kTopPaddingPx = kLandingTopPaddingDp * kDp;  // top_paddingView.getBottom() = 350px
+constexpr int kTopPaddingPx = kLandingTopPaddingDp * kDp;  // top_paddingView.getBottom = 350px
 constexpr int kToolbarSnapMs = 300;                  // default ViewPropertyAnimator (ToolbarControl.java:334-343)
-constexpr int kHideThreshold = kTopPaddingPx - kActionBarSize;  // getPaddingOffset() <= 0 (238px)
+constexpr int kHideThreshold = kTopPaddingPx - kActionBarSize;  // getPaddingOffset <= 0 (238px)
 constexpr int kColorizeMs = 400;                     // ToolbarControl.java:25
 constexpr int kShadowMs = 600;                       // ShadowLayout.java:15
 constexpr int kShadowBlurPx = 8 * kDp;               // @dimen/app_bar_shadow_height = 8dip
@@ -146,7 +146,7 @@ struct DrawerItem {
 };
 
 // DrawerItemView.java:247-254 setIcon(Drawable, boolean z):
-// if (z && UIUtils.isUseDarkTheme(getContext())) DrawableCompat.setTint(icon, -1);
+// if (z && UIUtils.isUseDarkTheme(getContext)) DrawableCompat.setTint(icon, -1);
 // Light theme default: tidak tint, ikon digambar apa adanya.
 static bool isDarkTheme()
 {
@@ -171,7 +171,7 @@ QIcon tintedIcon(const QPixmap &source, const QColor &color)
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
-    // ADR-003: viewport mobile tetap, backend desktop native.
+    // viewport mobile tetap, backend desktop native.
     setFixedSize(kViewportWidth, kViewportHeight);
     // @string/music_app_name_txt = "Music"
     setWindowTitle(QStringLiteral("Music"));
@@ -194,7 +194,7 @@ MainWindow::MainWindow(QWidget *parent)
     // ---- app_bar.xml: app_bar_wrap > status_bar_color + toolbar_wrap > music_toolbar ----
     auto *appBar = new QWidget(root);
     appBar->setObjectName(QStringLiteral("app_bar_wrap"));
-    m_appBar = appBar;  // BAG-1 (ADR-008, legacy BAG-01 01i landing header) / D-B01-13 overlay
+    m_appBar = appBar;  // overlay
     // Tinggi tetap; hide/show via translationY (ToolbarControl.animateTo).
     appBar->setFixedHeight(kActionBarSize);
     appBar->setAttribute(Qt::WA_StyledBackground, true);
@@ -238,7 +238,7 @@ MainWindow::MainWindow(QWidget *parent)
     menuButton->setObjectName(QStringLiteral("menuButton"));
     menuButton->setFixedSize(kActionBarSize, kActionBarSize);
     menuButton->setFlat(true);
-    // BAG-6 (ADR-008, legacy BAG-01b drawer/shell): ActionBarDrawerToggle (NavigationDrawerFragment.java:353) →
+    // ActionBarDrawerToggle (NavigationDrawerFragment.java:353) →
     // DrawerArrowDrawable (ActionBarDrawerToggle.java:89) menggambar tiga garis.
     // styles.xml:1148-1158: drawableSize=24dip, barLength=18dip,
     // gapBetweenBars=3dip, thickness=2dip; color=?colorControlNormal →
@@ -266,7 +266,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_menuButton = menuButton;
     m_hamburgerIcon = menuButton->icon();
 
-    // BAG-6 (ADR-008, legacy BAG-01/01a shell toolbar): ToolbarControl.java:175-181 setTitle() — judul toolbar.
+    // ToolbarControl.java:175-181 setTitle — judul toolbar.
     // LandingPageFragment.java:218,271: setTitle(...,0) -> alpha 0 di Home.
     // MyLibraryFragment.java:116 -> "My Library" (strings.xml:611).
     // Izin pengguna 2026-11-30 membuka A-01 untuk posisi judul toolbar.
@@ -300,10 +300,10 @@ MainWindow::MainWindow(QWidget *parent)
     searchButton->setAccessibleName(QStringLiteral("Search"));
     toolbarLayout->addWidget(searchButton);
 
-    // BAG-2 (ADR-008, legacy BAG-02/02p library) + BAG-6 (ADR-008, legacy BAG-01/01a shell toolbar): mymusic.xml (LibraryBaseFragment.java:88-91).
+    // +: mymusic.xml (LibraryBaseFragment.java:88-91).
     // Home/LandingPageFragment tidak punya onCreateOptionsMenu -> tombol ini
     // disembunyikan saat bukan halaman Library. Judul Library tetap ADAPTED di
-    // header konten (A-01, PART_REPORT_BAG01.md legacy pra-ADR-008:388-393); tidak dipindah ke toolbar.
+    // header konten (A-01, PART_REPORT_BAG01.md legacy pra-:388-393); tidak dipindah ke toolbar.
     m_sortButton = new QPushButton(musicToolbar);
     m_sortButton->setObjectName(QStringLiteral("menu_option_sort_playlists"));
     m_sortButton->setFixedSize(kActionBarSize, kActionBarSize);
@@ -402,14 +402,14 @@ MainWindow::MainWindow(QWidget *parent)
         .arg(kTabHeight)
         .arg(kDrawerItemPadding)
         .arg(kTabTextSize)           // SlidingTabLayout.java:95 = 14sp
-        .arg(kTabTextColor())          // unselected: ThemeColor.secondaryText()
-        .arg(kColorAccent())           // indikator: MyLibraryFragment.java:81-85 ThemeColor.accent()
-        .arg(kTabTextSelectedColor())  // selected: ThemeColor.primaryText()
+        .arg(kTabTextColor())          // unselected: ThemeColor.secondaryText
+        .arg(kColorAccent())           // indikator: MyLibraryFragment.java:81-85 ThemeColor.accent
+        .arg(kTabTextSelectedColor())  // selected: ThemeColor.primaryText
         .arg(3 * kDp));              // SlidingTabStrip.java:26 SELECTED_INDICATOR_THICKNESS_DIPS=3; MyLibraryFragment.java:76 divider=0
     // SlidingTabLayout.java:108-133 — label berasal dari adapter.getPageTitle(i).
     // Page.java:77-79 + strings.xml: tab_header_playlists/artists/albums/tracks/genres.
     // tab_header_folders (strings.xml:897) dipakai drawer
-    // (NavigationDrawerFragment.java:241), bukan tab (keputusan C1 legacy BAG-02, ADR-008 BAG-2 library).
+    // (NavigationDrawerFragment.java:241), bukan tab (keputusan C1, library).
     const QStringList tabLabels = LibraryPager::pageTitles();
     for (const QString &label : tabLabels) {
         tabs->addTab(label);
@@ -426,9 +426,9 @@ MainWindow::MainWindow(QWidget *parent)
     auto *stack = new QStackedWidget(contentGroup);
     stack->setObjectName(QStringLiteral("content"));
     m_stack = stack;
-    // ADR-004 Fase 4: model hasil pemindaian backend dipakai GUI tanpa ubah struktur.
+    // Fase 4: model hasil pemindaian backend dipakai GUI tanpa ubah struktur.
     auto *libraryModel = new LibraryModel(contentGroup);
-    // ADR-004 Fase 4: backend nyata memakai model yang sama dengan GUI.
+    // Fase 4: backend nyata memakai model yang sama dengan GUI.
     auto *controller = new PlaybackController(contentGroup);
     controller->setModel(libraryModel);
     // MyLibraryFragment.java:58-72,204-221 — satu pager berisi 5 halaman.
@@ -439,13 +439,13 @@ MainWindow::MainWindow(QWidget *parent)
     m_searchView->setModel(libraryModel);
     connect(m_searchView, &SearchView::trackActivated, this, [this, controller](int sourceRow) {
         if (controller) controller->playIndex(sourceRow);
-        openPlayer(); // ADR-008 BAG-5: MusicUtils.openPlayerFragment padanan
+        openPlayer(); // MusicUtils.openPlayerFragment padanan
     });
     // APK SearchFragment.openArtist/openAlbum opens the
     // specific detail (ArtistFragment/AlbumFragment.newInstance), not just
     // the category tab. Empty key keeps the previous tab-only fallback.
     connect(m_searchView, &SearchView::artistActivated, this, [this, libraryPager, tabs](const QString &artist) {
-        navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
+        navigateToPage(PageLibrary); // MyLibraryFragment navigation
         if (!artist.isEmpty()) {
             libraryPager->openCategoryDetail(LibraryCategoryModel::Artists, artist);
         } else {
@@ -454,7 +454,7 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
     connect(m_searchView, &SearchView::albumActivated, this, [this, libraryPager, tabs](const QString &album) {
-        navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
+        navigateToPage(PageLibrary); // MyLibraryFragment navigation
         if (!album.isEmpty()) {
             libraryPager->openCategoryDetail(LibraryCategoryModel::Albums, album);
         } else {
@@ -464,7 +464,7 @@ MainWindow::MainWindow(QWidget *parent)
     });
     auto *queueView = new QueueView(stack);
     queueView->setModel(libraryModel);
-    // B05-N04: overlap izin - wiring ke controller existing, tidak ubah BAG-9 (ADR-008, legacy BAG-09 backend).
+    // B05-N04: overlap izin - wiring ke controller existing, tidak ubah.
     // APK PlayqueueFragment.java:292-330: same track -> pause/play; else -> setPlayQueuePosition/play.
     connect(queueView, &QueueView::trackActivated, this, [controller](int row) {
         if (!controller) return;
@@ -477,7 +477,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Go to artist/album from the queue row menu
     // opens the specific detail, same handlers as Search activation above.
     connect(queueView, &QueueView::artistActivated, this, [this, libraryPager, tabs](const QString &artist) {
-        navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
+        navigateToPage(PageLibrary); // MyLibraryFragment navigation
         if (!artist.isEmpty()) {
             libraryPager->openCategoryDetail(LibraryCategoryModel::Artists, artist);
         } else {
@@ -486,7 +486,7 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
     connect(queueView, &QueueView::albumActivated, this, [this, libraryPager, tabs](const QString &album) {
-        navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
+        navigateToPage(PageLibrary); // MyLibraryFragment navigation
         if (!album.isEmpty()) {
             libraryPager->openCategoryDetail(LibraryCategoryModel::Albums, album);
         } else {
@@ -494,17 +494,17 @@ MainWindow::MainWindow(QWidget *parent)
             if (tabs) tabs->setCurrentIndex(libraryPager->indexOfTitle(QStringLiteral("Albums")));
         }
     });
-    // A06/B05-N02: receiver orphan diperbaiki dengan stub jujur (BAG-9 ADR-008, legacy BAG-09 backend/ADR-004 BLOCKED).
+    // Penerima sinyal save queue: tampilkan status jujur (backend save belum diimplementasikan).
     // Tidak ada save backend/persist; jangan klaim save.
     connect(queueView, &QueueView::saveQueueRequested, this, [this]() {
         QMessageBox::information(this,
                                  QStringLiteral("Play queue"),
-                                 QStringLiteral("Save play queue is not implemented yet (BLOCKED: ADR-004; legacy BAG-09, ADR-008 BAG-9)."));
+                                 QStringLiteral("Save play queue is not implemented yet."));
     });
     auto *playerView = new PlayerView(stack);
 
     auto *homeView = new LandingPageView(stack);
-    homeView->setModel(libraryModel);           // BAG-1 ↔ BAG-9 (ADR-008; legacy BAG-06 ↔ BAG-09): baca model, tanpa edit backend
+    homeView->setModel(libraryModel);           // ↔: baca model, tanpa edit backend
     stack->addWidget(homeView);                 // 0
     stack->addWidget(libraryPager);              // 1
     stack->addWidget(m_searchView);              // 2
@@ -528,7 +528,7 @@ MainWindow::MainWindow(QWidget *parent)
         if (libraryModel) libraryModel->scan({});
     });
 
-    // BAG-1 (ADR-008, legacy BAG-01 01i landing scroll) / MW-D1: hubungkan scroll landing ke ToolbarScrollController.
+    // MW-D1: hubungkan scroll landing ke ToolbarScrollController.
     // LandingPageFragment.java:337-338,792-794 + ToolbarControl.java:334-343.
     if (m_toolbarScroll) {
         connect(homeView, &LandingPageView::landingPageScrolled,
@@ -583,7 +583,7 @@ MainWindow::MainWindow(QWidget *parent)
         "QLabel#version_overlay { font-size: %1px; }").arg(8 * kDp));
     versionOverlay->hide();
 
-    // D-B01-13: app_bar_wrap adalah overlay (music.xml v21: include setelah
+    // app_bar_wrap adalah overlay (music.xml v21: include setelah
     // content_full_screen). Toolbar hide/show memakai translationY, bukan
     // maximumHeight, agar konten tidak reflow.
     auto *appBarPlaceholder = new QWidget(contentGroup);
@@ -595,10 +595,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_appBarPlaceholder = appBarPlaceholder;
     contentLayout->addWidget(appBarPlaceholder);
 
-    toolLayout->addWidget(tabs); // APK: ToolbarControl.setAppBarFooter() -> toolbar_wrap child 1
+    toolLayout->addWidget(tabs); // APK: ToolbarControl.setAppBarFooter -> toolbar_wrap child 1
     contentLayout->addWidget(stack, 1);
     contentLayout->addWidget(navBarSpacer);
-    // D-B03-08 (CRITICAL, bukti kode APK, AGENTS §23): PlayerFragment.java:264/313
+    // (CRITICAL, bukti kode APK, AGENTS §23): PlayerFragment.java:264/313
     // updateMiniPlayerVisibility(false) saat full player aktif, (true) saat destroy.
     // MusicFragmentManager.java:152-160: show=true => removeCallbacks+VISIBLE immediate;
     // show=false => postDelayed(mHideMiniPlayerRunnable, 500ms) lalu GONE.
@@ -658,10 +658,10 @@ MainWindow::MainWindow(QWidget *parent)
     // SlidingTabLayout.java:205-216 — klik tab → ViewPager.setCurrentItem(i).
     QObject::connect(tabs, &QTabBar::tabBarClicked, stack,
                      [this, libraryPager](int index) {
-        navigateToPage(PageLibrary); // ADR-008 BAG-2: LibraryView
+        navigateToPage(PageLibrary); // LibraryView
         libraryPager->setPage(index);
     });
-    // ADR-006: swipe tab juga mengarah ke page yang dipilih.
+    // swipe tab juga mengarah ke page yang dipilih.
     QObject::connect(tabs, &QTabBar::currentChanged, stack,
                      [this, libraryPager](int index) {
         navigateToPage(PageLibrary);
@@ -686,11 +686,9 @@ MainWindow::MainWindow(QWidget *parent)
     });
     m_libraryToolbar->setupConnections();
 
-    // legacy BAG-01d (pra-ADR-008, shell/library tabs; TODO: konfirmasi padanan ADR-008 BAG-6/BAG-2): sliding_tab_layout.xml di-inflate hanya oleh
-    // MyLibraryFragment.java:72 dan StorePagerFragment.java:54.
-    // LandingPageFragment (Home) tidak memuat SlidingTabLayout → tab tidak
-    // boleh tampil di Home. Sembunyikan kecuali Library (stack index 1).
-    // Routing swipe/back (legacy BAG-01e, pra-ADR-008; TODO: konfirmasi padanan ADR-008 BAG-6 shell) sengaja tidak diubah.
+    // sliding_tab_layout.xml di-inflate hanya oleh MyLibraryFragment/StorePagerFragment.
+    // LandingPageFragment (Home) tidak memuat SlidingTabLayout, jadi tab disembunyikan kecuali Library (stack index 1).
+    // Routing swipe/back sengaja tidak diubah.
     m_searchToolbarHost.setWidgets({
         findChild<QWidget *>(QStringLiteral("music_toolbar")),
         findChild<QPushButton *>(QStringLiteral("menu_option_search")),
@@ -725,9 +723,9 @@ MainWindow::MainWindow(QWidget *parent)
                 }
             }
         }
-        // D-B03-20-rev layout fix: Full Player full screen di bawah appBar overlay transparan.
+        // -rev layout fix: Full Player full screen di bawah appBar overlay transparan.
         // Placeholder disembunyikan pada page==4 agar stack/art bisa naik ke top (APK PlayerView full screen).
-        // D-B06/HOME overlay (2026-12-03, izin eksplisit): Home/page==0 juga full-screen di bawah
+        // HOME overlay (2026-12-03, izin eksplisit): Home/page==0 juga full-screen di bawah
         // appBar overlay agar hero landing (header_img/top_padding 175dp) tampil di bawah toolbar
         // transparan, sesuai music.xml (app_bar overlay) + frag_landing_page.xml. Halaman lain tetap
         // pakai placeholder (no reflow) sampai diaudit per halaman.
@@ -864,20 +862,20 @@ MainWindow::MainWindow(QWidget *parent)
                      [this](bool) { updateLibraryToolbarActions(); });
 
     QObject::connect(miniPlayer, &MiniPlayer::openPlayerRequested, this, [this]() {
-        openPlayer(); // ADR-008 BAG-5: MiniPlayer -> PlayerFragment (full screen container)
+        openPlayer(); // MiniPlayer -> PlayerFragment (full screen container)
     });
 
     QObject::connect(musicToolbar->findChild<QPushButton *>(
                          QStringLiteral("menu_option_search")),
                      &QPushButton::clicked, this, [this]() {
-        openSearch(); // ADR-008 BAG-3: SearchFragment open path
+        openSearch(); // SearchFragment open path
     });
     if (m_playQueueButton) {
         QObject::connect(m_playQueueButton, &QPushButton::clicked, this, [this]() {
-            openPlayQueue(); // ADR-008 BAG-4: Playqueue/Queue UI
+            openPlayQueue(); // Playqueue/Queue UI
         });
     }
-    // BAG-1 (ADR-008, legacy BAG-06 landing) @id/open_button / category_title_wrap → Play queue (BAG-4 ADR-008, legacy BAG-05 playqueue).
+    // @id/open_button / category_title_wrap → Play queue (playqueue).
     QObject::connect(homeView, &LandingPageView::openPlayQueueRequested, this,
                      [this]() { openPlayQueue(); });
 
@@ -989,7 +987,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Desktop adaptation: close-to-tray agar playback tetap jalan saat window ditutup.
     setupTrayIcon();
 
-    // ---- ADR-006: mouse -> touch + slide (APK TouchInterceptLayout / SwipeView) ----
+    // ----: mouse -> touch + slide (APK TouchInterceptLayout / SwipeView) ----
     m_gesture = new TouchGestureFilter(this, this);
     QObject::connect(m_gesture, &TouchGestureFilter::swipe,
                      this, &MainWindow::handleSwipe);
@@ -1147,7 +1145,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 
 void MainWindow::navigateToPage(int pageIndex, bool recordHistory)
 {
-    // ADR-008 BAG-6: padanan MusicFragmentManager container replace + back stack (ADAPTED).
+    // padanan MusicFragmentManager container replace + back stack (ADAPTED).
     // Qt memakai QStackedWidget index + simple history stack.
     if (!m_stack) return;
     const int current = m_stack->currentIndex();
@@ -1161,31 +1159,31 @@ void MainWindow::navigateToPage(int pageIndex, bool recordHistory)
 
 void MainWindow::openLanding()
 {
-    // ADR-008 BAG-1: LandingPageFragment root/home.
+    // LandingPageFragment root/home.
     navigateToPage(PageLanding);
 }
 
 void MainWindow::openPlayer()
 {
-    // ADR-008 BAG-5: padanan MusicUtils.openPlayerFragment (MusicUtils.java:157,160,164).
+    // padanan MusicUtils.openPlayerFragment (MusicUtils.java:157,160,164).
     navigateToPage(PagePlayer); // PlayerView (full screen container)
 }
 
 void MainWindow::openSearch()
 {
-    // ADR-008 BAG-3: padanan SearchFragment open path.
+    // padanan SearchFragment open path.
     navigateToPage(PageSearch); // SearchView
 }
 
 void MainWindow::openPlayQueue()
 {
-    // ADR-008 BAG-4: padanan Playqueue/Queue UI open path.
+    // padanan Playqueue/Queue UI open path.
     navigateToPage(PageQueue); // QueueView
 }
 
 void MainWindow::openFolders()
 {
-    // ADR-008 BAG-3/6: folder tab/page (FoldersFragment entry).
+    // 6: folder tab/page (FoldersFragment entry).
     navigateToPage(PageFolders);
 }
 
@@ -1210,7 +1208,7 @@ void MainWindow::navigateBack()
         m_tabs->setCurrentIndex(m_tabs->currentIndex() - 1);
         return;
     }
-    // ADR-008 BAG-6: MusicFragmentManager root = LandingPageFragment (APK nyata).
+    // MusicFragmentManager root = LandingPageFragment (APK nyata).
     // Qt adaptation: simple back stack + LandingPageView (page 0) as root.
     while (!m_navHistory.isEmpty()) {
         const int prev = m_navHistory.takeLast();
@@ -1234,7 +1232,7 @@ void MainWindow::handleSwipe(TouchGestureFilter::SwipeDirection direction,
     const int page = m_stack->currentIndex();
     const int tab = m_tabs->currentIndex();
 
-    // BAG-1 (ADR-008, legacy BAG-06 landing): geser pada strip Play Queue Home lebih dulu. APK memakai
+    // geser pada strip Play Queue Home lebih dulu. APK memakai
     // PlayqueueLinearLayoutManager horizontal; jangan menggeser tab/drawer.
     if (page == PageLanding &&
         (direction == TouchGestureFilter::SwipeDirection::Left ||
@@ -1263,7 +1261,7 @@ void MainWindow::handleSwipe(TouchGestureFilter::SwipeDirection direction,
         } else if (page == PageLibrary && tab > 0) {
             m_tabs->setCurrentIndex(tab - 1);
         } else if (page > 0 && page != PagePlayer) {
-            navigateToPage(page - 1); // ADR-008 BAG-6: swipe navigasi sederhana
+            navigateToPage(page - 1); // swipe navigasi sederhana
         }
         break;
     case TouchGestureFilter::SwipeDirection::Left:
@@ -1277,7 +1275,7 @@ void MainWindow::handleSwipe(TouchGestureFilter::SwipeDirection direction,
         }
         break;
     case TouchGestureFilter::SwipeDirection::Down:
-        // SwipeView.dispatchSwipeDown() pada full_player.xml: tutup player.
+        // SwipeView.dispatchSwipeDown pada full_player.xml: tutup player.
         if (page == PagePlayer) {
             navigateBack();
         }
@@ -1285,7 +1283,7 @@ void MainWindow::handleSwipe(TouchGestureFilter::SwipeDirection direction,
     case TouchGestureFilter::SwipeDirection::Up:
         // Geser ke atas dari area mini player: buka full player.
         if (page != PagePlayer && start.y() >= kViewportHeight - 160) {
-            openPlayer(); // ADR-008 BAG-5: MusicUtils.openPlayerFragment padanan
+            openPlayer(); // MusicUtils.openPlayerFragment padanan
         }
         break;
     }
@@ -1306,7 +1304,7 @@ void MainWindow::handleSwipe(TouchGestureFilter::SwipeDirection direction,
 }
 
 // ---------------------------------------------------------------------------
-// BAG-1 (ADR-008, legacy BAG-01 01i landing header scroll) — TransparentHeaderToolbarScroller (APK) -> Qt app shell.
+// — TransparentHeaderToolbarScroller (APK) -> Qt app shell.
 // Sumber: LandingPageFragment.java:884-996, ToolbarControl.java:210-219,334-343.
 // ---------------------------------------------------------------------------
 void MainWindow::updateLibraryToolbarActions()

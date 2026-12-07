@@ -3,11 +3,11 @@
 
 #include <QStandardPaths>
 
-// Desktop adaptation (ADR-007, bukan APK parity). GUI Sony tetap 100%.
+// Desktop adaptation. GUI Sony tetap 100%.
 void SettingsView::buildAudaciousBackendCategory()
 {
     using namespace settings_detail;
-    // ADR-007: Audacious backend settings (style sama, GUI Sony tetap 100%).
+    // Audacious backend settings (style sama, GUI Sony tetap 100%).
     addHeading(m_options, QStringLiteral("Audacious backend")); // D-ADR007-02
     addPreference(m_options, QStringLiteral("Library path"), QStandardPaths::writableLocation(QStandardPaths::MusicLocation).isEmpty() ? QStringLiteral("~/Music") : QStandardPaths::writableLocation(QStandardPaths::MusicLocation), nullptr, QStringLiteral("audacious_library_path"));
     addPreference(m_options, QStringLiteral("Rescan library"), QStringLiteral("Scan Music folder for songs"), nullptr, QStringLiteral("audacious_rescan"));

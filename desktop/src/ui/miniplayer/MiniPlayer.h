@@ -17,7 +17,7 @@ class PlayPauseControl;
 // T1-04 Source: MiniPlayerFragment, res/layout/mini_player.xml
 // Referensi terpakai: dimensi miniplayer (art 64dip, kontrol 52/58dip, progress 3dip),
 // warna light_theme_mini_player_bg + light_theme_*_text_color dari colors.xml
-// (default APK; pasangan Dark di GATE_BAG04_LIGHT_THEME_COLORS_2026_11_30.md, legacy pra-ADR-008; ADR-008 BAG-7 MiniPlayer),
+// (default APK; pasangan Dark di GATE_BAG04_LIGHT_THEME_COLORS_2026_11_30.md, legacy pra-; MiniPlayer),
 // string description_* dari strings.xml, serta drawable:
 // miniplayer_default_album_art.png, ic_media_play_light.png, ic_media_pause_light.png,
 // ic_arrow_back.png (prev + next mirror; PlayControlDrawable tidak punya PNG prev/next di res/).
@@ -32,7 +32,7 @@ public:
     enum SkipDirection { SkipNone = 0, SkipForward = 1, SkipBackward = 2 };
 
 public slots:
-    // ADR-004 Fase 4: state dipasok PlaybackController, bukan state mock lokal.
+    // Fase 4: state dipasok PlaybackController, bukan state mock lokal.
     void setTrackInfo(const QString &title, const QString &artist, const QString &artPath = QString(),
                       int skipDirection = SkipNone);
     void setPlaying(bool playing);

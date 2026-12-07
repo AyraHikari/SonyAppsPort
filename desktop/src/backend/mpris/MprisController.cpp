@@ -133,7 +133,7 @@ static QString defaultAlbumArtUrl()
 {
     static const QString resolved = []() {
         // APK evidence: res/drawable-nodpi/musicplayer_library_default_album.png
-        // (ADR-008 Step 2A fallback, ADAPTED for KDE MPRIS mpris:artUrl).
+        //.
         const AssetManager::ResolveResult r = AssetManager::resolve(
             QStringLiteral("musicplayer_library_default_album"), QStringLiteral("drawable"));
         if (!r.ok())

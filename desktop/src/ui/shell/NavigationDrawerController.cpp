@@ -31,12 +31,12 @@ constexpr int kDrawerIconSize = 24 * kDp;
 constexpr int kDividerHeight = 1 * kDp;
 constexpr int kDrawerMargin = 16 * kDp;
 // Token APK pusat (res/values/colors.xml) via SonyTheme. (theme-aware)
-inline QString kTextPrimary() { return sony::activePrimaryText().name(QColor::HexArgb); }     // :18/105,:53
-inline QString kTextSecondary() { return sony::activeSecondaryText().name(QColor::HexArgb); } // :17/109,:57
-inline QString kDrawerOverlay() { return sony::activeDrawerOverlay().name(QColor::HexArgb); }  // :114/:62
-inline QString kDrawerSelected() { return sony::activeDrawerSelected().name(QColor::HexArgb); } // :116/:64
-inline QString kDrawerPressed() { return sony::activeDrawerPressed().name(QColor::HexArgb); }  // :115/:63
-inline QString kListDivider() { return sony::activeListDivider().name(QColor::HexArgb); }      // :96/:44
+inline QString kTextPrimary() { return sony::activePrimaryText().name(QColor::HexArgb); }     // 18/105,:53
+inline QString kTextSecondary() { return sony::activeSecondaryText().name(QColor::HexArgb); } // 17/109,:57
+inline QString kDrawerOverlay() { return sony::activeDrawerOverlay().name(QColor::HexArgb); }  // 114/:62
+inline QString kDrawerSelected() { return sony::activeDrawerSelected().name(QColor::HexArgb); } // 116/:64
+inline QString kDrawerPressed() { return sony::activeDrawerPressed().name(QColor::HexArgb); }  // 115/:63
+inline QString kListDivider() { return sony::activeListDivider().name(QColor::HexArgb); }      // 96/:44
 
 struct DrawerItem {
     QString label;

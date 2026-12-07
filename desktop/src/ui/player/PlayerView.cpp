@@ -31,7 +31,7 @@
 
 namespace {
 
-// 720x1280 px = 360x640 dp @2x (ADR-003). Semua angka di bawah dari dimens.xml /
+// 720x1280 px = 360x640 dp @2x. Semua angka di bawah dari dimens.xml /
 // styles.xml / full_player.xml Sony, dikali 2 untuk px.
 constexpr int kPxPerDp = 2;
 constexpr int kControlSizePx = 40 * kPxPerDp;        // full_player_control_size (-2dp total, user test 2026-12-02)
@@ -86,7 +86,7 @@ QPushButton *iconButton(const QString &asset, const QSize &iconSize,
     button->setToolTip(toolTip);
     button->setFlat(true);
     button->setFocusPolicy(Qt::StrongFocus);
-    // D-B03-18: APK wrap_content + paddingStart/End/selectableItemBackgroundBorderless.
+    // APK wrap_content + paddingStart/End/selectableItemBackgroundBorderless.
     button->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
     button->setIcon(QIcon(AssetManager::pixmap(asset)));
     button->setIconSize(iconSize);
@@ -187,14 +187,14 @@ PlayerView::PlayerView(QWidget *parent)
             m_trackingText->hide();
     });
     m_trackingText->hide();
-    // T-B03-NEW-02: overlay centered (full_player.xml:10 layout_gravity=center), bukan item layout.
+    // overlay centered (full_player.xml:10 layout_gravity=center), bukan item layout.
     m_trackingText->raise();
 
     // APK PlayerView.java:100 portrait: album art square = lebar tersedia (720x720 @720px).
     paddedLayout->addWidget(artContainer, 0);
 
     // @id/metadata: title_layout → title, artist, album.
-    // D-B03-09a: wrapper container untuk translationX (MetadataView.java:153).
+    // -09a: wrapper container untuk translationX (MetadataView.java:153).
     auto *metadataContainer = new QWidget(padded);
     metadataContainer->setObjectName(QStringLiteral("metadata_container"));
     m_metadataContainer = metadataContainer;
@@ -228,7 +228,7 @@ PlayerView::PlayerView(QWidget *parent)
     m_title->setAlignment(Qt::AlignCenter);
     m_title->setWordWrap(false); // PlayerViewText1: singleLine=true
     m_title->setLayoutDirection(Qt::LeftToRight); // PlayerViewText1: textDirection=ltr
-    // D-B03-13: sans-serif/ltr/center/singleLine. marquee/fadingEdge ADAPTED sementara (user minta marquee nyata nanti).
+    // sans-serif/ltr/center/singleLine. marquee/fadingEdge ADAPTED sementara (user minta marquee nyata nanti).
     m_title->setStyleSheet(QStringLiteral(
         "QLabel { color: %1; font-size: %2px; font-family: sans-serif; }")
         .arg(kTitleColor).arg(kTitleTextSizePx));
@@ -305,7 +305,7 @@ PlayerView::PlayerView(QWidget *parent)
     auto *duration = m_durationLabel;
     duration->setObjectName(QStringLiteral("track_duration"));
     duration->setText(QStringLiteral("00:00")); // music_player_unknown_total_track_duration_txt
-    // D-B03-15: full_player.xml track_position/duration 12dip, maxLines 1, sans-serif-medium.
+    // full_player.xml track_position/duration 12dip, maxLines 1, sans-serif-medium.
     // D-THEME-04: warna diwarisi tema textColorPrimary (light=#de000000, dark=#ffffffff), bukan hardcode #deffffff.
     const QString timeStyle = QStringLiteral(
         "QLabel { color: %1; font-size: %2px; font-family: sans-serif; font-weight: 500; }")
@@ -339,7 +339,7 @@ PlayerView::PlayerView(QWidget *parent)
     controlLayout->addSpacing(kSmallPaddingPx);
     // A-01 resolved (izin eksplisit 2026-12-01): APK Full Player memakai ImageButton
     // previous/next dan com.sonyericsson.music.ui.PlayPauseButton (custom drawables),
-    // bukan widget_*_normal.png. Legacy BAG-10 (widget, pra-ADR-008) tidak diubah; ADR-008: widget/statusbar notification ADAPTED terkait BAG-9/BAG-7/BAG-5.
+    // bukan widget_*_normal.png. Legacy (widget, pra-) tidak diubah;: widget/statusbar notification ADAPTED terkait //.
     m_previous = new PreviousControl(controls);
     m_previous->setObjectName(QStringLiteral("previous"));
     m_previous->setFixedSize(kControlSizePx, kControlSizePx);
@@ -378,7 +378,7 @@ PlayerView::PlayerView(QWidget *parent)
     m_loading->setObjectName(QStringLiteral("loading"));
     m_loading->setRange(0, 0); // indeterminate
     m_loading->setTextVisible(false);
-    // D-B03-17: MusicProgressBarStyleLarge -> Widget.ProgressBar.Large 76dip (AOSP styles.xml).
+    // MusicProgressBarStyleLarge -> Widget.ProgressBar.Large 76dip (AOSP styles.xml).
     m_loading->setFixedSize(76 * kPxPerDp, 76 * kPxPerDp);
     m_loading->hide();
     // APK PlayerFragment: SHOW_LOADING_PROGRESS_DELAY=750, fade alpha in/out.
@@ -422,7 +422,7 @@ PlayerView::PlayerView(QWidget *parent)
     updateMetadataPosition();
     updateArtOverlaysGeometry();
 
-    // ADR-004 Fase 4: perintah diteruskan ke PlaybackController; state visual
+    // Fase 4: perintah diteruskan ke PlaybackController; state visual
     // di-update dari sinyal controller melalui slot setPlaying/setShuffle/...
     connect(m_play, &QPushButton::clicked, this, &PlayerView::playPauseRequested);
     connect(m_previous, &QPushButton::clicked, this, &PlayerView::previousRequested);
@@ -619,7 +619,7 @@ void PlayerView::updateMetadataForUserPosition(qreal userPosition)
     }
     alpha = qBound(0.0, alpha, 1.0);
 
-    // D-B03-09b: neighbor text crossfade (read-only LibraryModel)
+    // -09b: neighbor text crossfade (read-only LibraryModel)
     if (m_libraryModel && displayIndex != m_trackIndex && displayIndex >= 0
         && displayIndex < m_libraryModel->rowCount()) {
         const QModelIndex idx = m_libraryModel->index(displayIndex, 0);
@@ -636,7 +636,7 @@ void PlayerView::updateMetadataForUserPosition(qreal userPosition)
     }
 
     if (m_metadataOpacity) m_metadataOpacity->setOpacity(alpha);
-    m_metadataTranslateX = translateX; // D-B03-09a
+    m_metadataTranslateX = translateX; // -09a
     updateMetadataPosition();
 }
 
@@ -664,13 +664,13 @@ void PlayerView::updateArtOverlaysGeometry()
 {
     if (!m_artContainer) return;
     const QRect area = m_artContainer->rect();
-    // T-B03-NEW-01: loading layout_gravity=center (full_player.xml:9)
+    // loading layout_gravity=center (full_player.xml:9)
     if (m_loading) {
         const QSize ls = m_loading->size();
         m_loading->move(area.center().x() - ls.width() / 2, area.center().y() - ls.height() / 2);
         m_loading->raise();
     }
-    // T-B03-NEW-02: tracking_text layout_gravity=center overlay (full_player.xml:10)
+    // tracking_text layout_gravity=center overlay (full_player.xml:10)
     if (m_trackingText) {
         m_trackingText->adjustSize();
         const QSize ts = m_trackingText->size();
@@ -766,7 +766,7 @@ bool PlayerView::eventFilter(QObject *watched, QEvent *event)
 
 void PlayerView::setLibraryModel(LibraryModel *model)
 {
-    m_libraryModel = model; // D-B03-09b: read-only neighbor lookup
+    m_libraryModel = model; // -09b: read-only neighbor lookup
 }
 
 void PlayerView::setTrackInfo(int index, const QString &title, const QString &artist,
@@ -784,7 +784,7 @@ void PlayerView::setTrackInfo(int index, const QString &title, const QString &ar
     m_artist->setText(m_artistText);
     m_album->setText(m_albumText);
     // APK MetadataView.java:169-184: add_to_playlist/favorite VISIBLE untuk MediaStore/local URI.
-    // Desktop: track LibraryModel adalah lokal -> tampilkan. Action click BLOCKED BAG-9 (ADR-008, legacy BAG-09 backend).
+    // Desktop: track LibraryModel adalah lokal -> tampilkan. Action click BLOCKED.
     const bool localTrack = !path.isEmpty() || index >= 0;
     if (m_favoriteButton) m_favoriteButton->setVisible(localTrack);
     if (m_addToPlaylistButton) m_addToPlaylistButton->setVisible(localTrack);

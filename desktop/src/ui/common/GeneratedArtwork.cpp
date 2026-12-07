@@ -21,7 +21,7 @@ constexpr float kOverlayRatio = 0.5f;
 
 int javaStringHashCode(const QString &s)
 {
-    // Java String.hashCode(): s[0]*31^(n-1) + ... using 32-bit int arithmetic.
+    // Java String.hashCode: s[0]*31^(n-1) +... using 32-bit int arithmetic.
     qint32 h = 0;
     const QVector<uint> ucs = s.toUcs4();
     for (uint cp : ucs) {

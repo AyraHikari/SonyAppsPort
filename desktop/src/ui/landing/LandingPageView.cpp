@@ -47,20 +47,20 @@
 
 namespace {
 
-// ADR-003: viewport tetap 720x1280 px = 360x640 dp @2x, jadi 1 dp/dip/sp = 2 px.
+// viewport tetap 720x1280 px = 360x640 dp @2x, jadi 1 dp/dip/sp = 2 px.
 constexpr int kDpToPx = 2;
 constexpr int dp(int value) { return value * kDpToPx; }
 constexpr int kViewportWidthPx = 720;
 constexpr int kViewportHeightPx = 1280;
 
 // Token pusat via SonyTheme (sumber: res/values/colors.xml) - theme-aware (ThemeColor.themeSwitch).
-inline QString kCardBackground() { return sony::activeMaterialPrimary2().name(QColor::HexArgb); } // :104/:52
-inline QString kPrimaryText() { return sony::activePrimaryText().name(QColor::HexArgb); }         // :18/105,:53
-inline QString kSecondaryText() { return sony::activeSecondaryText().name(QColor::HexArgb); }     // :17/109,:57
+inline QString kCardBackground() { return sony::activeMaterialPrimary2().name(QColor::HexArgb); } // 104/:52
+inline QString kPrimaryText() { return sony::activePrimaryText().name(QColor::HexArgb); }         // 18/105,:53
+inline QString kSecondaryText() { return sony::activeSecondaryText().name(QColor::HexArgb); }     // 17/109,:57
 inline QString kCategoryText() {
-    // APK: CategoryWithTitleViewHolder.setCategoryTitleColor() + !UIUtils.isUseDarkTheme()
+    // APK: CategoryWithTitleViewHolder.setCategoryTitleColor + !UIUtils.isUseDarkTheme
     // light -> landing_page_category_name_text_color_dark (#de000000, colors.xml:90)
-    // dark  -> landing_page_category_name_text_color_light (#ffffffff, colors.xml:91)
+    // dark -> landing_page_category_name_text_color_light (#ffffffff, colors.xml:91)
     return sony::isDarkTheme() ? sony::white100().name(QColor::HexArgb)
                                : sony::primaryTextLight().name(QColor::HexArgb);
 }
@@ -71,8 +71,8 @@ static QString playQueueOpenBackground() {
     // APK: play_queue_open_background(_inverse).xml resolves by theme (light/dark accent).
     return sony::activeMaterialAccent().name(QColor::HexArgb);
 }
-const QString kHeaderFilter = sony::headerImageFilter().name(QColor::HexArgb);        // :87 header_image_filter
-const QString kDriveCardBackground = sony::googleDriveCardBackground().name(QColor::HexArgb); // :86 google_drive_card_background
+const QString kHeaderFilter = sony::headerImageFilter().name(QColor::HexArgb);        // 87 header_image_filter
+const QString kDriveCardBackground = sony::googleDriveCardBackground().name(QColor::HexArgb); // 86 google_drive_card_background
 
 // String (res/values/strings.xml).
 const QString kPlayQueue = QStringLiteral("Play queue");            // music_landing_page_category_play_queue
@@ -84,25 +84,25 @@ const QString kSongType = QStringLiteral("Song");                   // strings.x
 const QString kOpen = QStringLiteral("Open");                       // play_queue_open
 const QString kSongs = QStringLiteral("Songs");                     // music_landing_page_category_item_songs_title
 const QString kNoContentTitle = QStringLiteral("No music");         // music_landingpage_title_no_content_on_device
-const QString kNoContentText = QStringLiteral("No music was found on this device"); // ..._text_...
+const QString kNoContentText = QStringLiteral("No music was found on this device"); //..._text_...
 const QString kAlbums = QStringLiteral("Albums");                   // tile_albums
 const QString kArtists = QStringLiteral("Artists");                 // tile_artists
 const QString kShuffleAll = QStringLiteral("Shuffle all songs");    // quick_play_shuffle_all_tracks
 const QString kCardNoContentTitle = QStringLiteral("Get your music here"); // music_landingpage_card_title_no_content
-const QString kCardNoContentText = QStringLiteral("Transfer your music collection from an old device or computer"); // ..._text_no_content
+const QString kCardNoContentText = QStringLiteral("Transfer your music collection from an old device or computer"); //..._text_no_content
 const QString kCardDriveTitle = QStringLiteral("Your music on the cloud"); // music_landingpage_card_title_google_drive
-const QString kCardDriveText = QStringLiteral("Never lose your music! Sign in to your Google Drive account to access all your songs"); // ..._text_google_drive
+const QString kCardDriveText = QStringLiteral("Never lose your music! Sign in to your Google Drive account to access all your songs"); //..._text_google_drive
 const QString kCardUpdateTitle = QStringLiteral("Application update"); // music_landingpage_card_title_new_version
-const QString kCardUpdateText = QStringLiteral("There is a newer version of Music available. Do you want to update?"); // ..._text_new_version
+const QString kCardUpdateText = QStringLiteral("There is a newer version of Music available. Do you want to update?"); //..._text_new_version
 const QString kCardPersonalTitle = QStringLiteral("We need your help"); // music_personal_data_collection_title
-const QString kCardPersonalText = QStringLiteral("Help us make the Music application better."); // ..._card_text
+const QString kCardPersonalText = QStringLiteral("Help us make the Music application better."); //..._card_text
 const QString kGotIt = QStringLiteral("GOT IT");                     // music_landingpage_card_button_got_it
 const QString kShowMe = QStringLiteral("SHOW ME");                   // music_landingpage_card_button_show_me
 const QString kUpdate = QStringLiteral("UPDATE");                    // music_landingpage_card_button_update
 const QString kNotNow = QStringLiteral("NOT NOW");                   // music_landingpage_card_button_not_now
 const QString kTellMeMore = QStringLiteral("TELL ME MORE");          // music_landingpage_card_button_tell_me_more
 
-// Drawable (diambil langsung dari res/ lewat AssetManager, ADR-003).
+// Drawable (diambil langsung dari res/ lewat AssetManager, ).
 const QString kHeroImage = QStringLiteral("landingpage_category_default_header_image.jpg"); // drawable-nodpi
 const QString kRecentlyPlayedArt = QStringLiteral("music_lib_recently_played_playlist.jpg"); // drawable-nodpi
 const QString kNewlyAddedArt = QStringLiteral("music_lib_newly_added_playlist.jpg");         // drawable-nodpi
@@ -140,15 +140,15 @@ constexpr int kButtonMinWidthDp = 64;         // Widget.Music.Button.Flat.Card
 constexpr int kButtonPaddingDp = 8;           // Widget.Music.Button.Flat.Card
 constexpr int kGridPaddingStartDp = 2;        // grid_padding_start
 constexpr int kGridPaddingEndDp = 17;         // grid_padding_end
-constexpr int kGridSpacingDp = 0;             // LandingPageCategory.java:86-88 getGridSpacing() -> grid_item_spacing (dimens.xml:193 = 0.0dip)
+constexpr int kGridSpacingDp = 0;             // LandingPageCategory.java:86-88 getGridSpacing -> grid_item_spacing (dimens.xml:193 = 0.0dip)
 constexpr int kGridItemPaddingDp = 4;         // landing_page_card_item_padding
 constexpr int kSmallTextSp = 12;              // semc_text_size_extra_small
 constexpr int kHeaderTopMarginDp = 10;        // landing_category_title.xml layout_marginTop
 constexpr int kFabSizeDp = 56;                // design_fab_size_normal
 constexpr int kFabMarginDp = 16;              // values-v21/dimens.xml fab_margin
-constexpr int kGridColumns = 3;               // LandingPageCategory#getColumnCount()
+constexpr int kGridColumns = 3;               // LandingPageCategory#getColumnCount
 // Sumber tunggal jarak antar kartu: LandingPageCategory.java:86-88
-// -> getGridSpacing() = R.dimen.grid_item_spacing (0.0dip). Not grid_horizontal_spacing.
+// -> getGridSpacing = R.dimen.grid_item_spacing (0.0dip). Not grid_horizontal_spacing.
 constexpr int gridSpacingPx() { return dp(kGridSpacingDp); }
 // LandingPageCategory.java:26-31,64-82 — normal portrait (360dp, is_tablet=false):
 constexpr int kRecentlyPlayedLimit = 6;       // getItemLimit(false) = 6
@@ -167,7 +167,7 @@ QLabel *makeText(const QString &value, const QString &color, int sizePx, QWidget
 static QPixmap tintPixmap(const QPixmap &src, const QColor &color)
 {
     // APK: LandingPageItemView.java:322,326,329 uses white tint (-1 / 0xFFFFFFFF).
-    // Token padanan: white_100_pct (colors.xml:170 #ffffffff) => sony::white100().
+    // Token padanan: white_100_pct (colors.xml:170 #ffffffff) => sony::white100.
     if (src.isNull()) return src;
     QPixmap out(src.size());
     out.fill(Qt::transparent);
@@ -199,7 +199,7 @@ int gridCellWidth()
             - (kGridColumns - 1) * gridSpacingPx()) / kGridColumns;
 }
 
-// LandingPagePlayQueueCategory.java:224 — satu halaman = getColumnCount() sel.
+// LandingPagePlayQueueCategory.java:224 — satu halaman = getColumnCount sel.
 int gridPageWidth()
 {
     return kGridColumns * gridCellWidth() + (kGridColumns - 1) * gridSpacingPx();
@@ -264,10 +264,10 @@ struct GridItem {
     QString art;
     QString title;
     QString subtitle;
-    // APK LandingPageCategoryItemArt.getGenerativeArtworkString(); hanya dipakai
+    // APK LandingPageCategoryItemArt.getGenerativeArtworkString; hanya dipakai
     // bila art asli gagal dimuat (ArtDecoder.java:233-255).
     QString artSeed;
-    // BAG-1: identitas baris LibraryModel untuk klik->play (pengganti containerUri APK).
+    // identitas baris LibraryModel untuk klik->play (pengganti containerUri APK).
     // -1 = item tidak bisa diputar (mis. kartu promo).
     int sourceRow = -1;
 };
@@ -309,7 +309,7 @@ public:
             m_indicator->setObjectName(QStringLiteral("now_playing"));
             m_indicator->setFixedSize(dp(kPlayingIndicatorDp), dp(kPlayingIndicatorDp));
             // APK: LandingPageItemView.java:322,326 tint play/pause white (-1).
-            // Token padanan: white_100_pct (colors.xml:170 #ffffffff) => sony::white100().
+            // Token padanan: white_100_pct (colors.xml:170 #ffffffff) => sony::white100.
             setAsset(m_indicator, m_playing ? kQueuePause : kQueuePlay,
                      dp(kPlayingIndicatorDp), dp(kPlayingIndicatorDp), Qt::KeepAspectRatio,
                      sony::white100());
@@ -335,7 +335,7 @@ protected:
         } else {
             // APK: LandingPageItemView.java:189-201,441-446
             // mDefaultBackgroundPaint.setColor(ThemeColor.primaryText(ctx) & 654311423); // 0x26FFFFFF
-            // dispatchDraw(): when album art null -> drawRect(mAlbumArtRect, mDefaultBackgroundPaint).
+            // dispatchDraw: when album art null -> drawRect(mAlbumArtRect, mDefaultBackgroundPaint).
             const QColor pt(kPrimaryText()); // primary text token (black_87_pct in light)
             p.fillRect(artRect, QColor(pt.red(), pt.green(), pt.blue(),
                                        static_cast<int>(static_cast<unsigned>(pt.alpha()) & 0x26u)));
@@ -492,7 +492,7 @@ QWidget *makeGridCell(const GridItem &item, int cellWidth, QWidget *parent,
                       QObject *eventFilter = nullptr)
 {
     auto *cell = new LandingItemCell(item, cellWidth, parent, nowPlaying, playing, hiRes);
-    // BAG-1: bawa identitas trek ke eventFilter untuk klik->play.
+    // bawa identitas trek ke eventFilter untuk klik->play.
     cell->setProperty("sourceRow", item.sourceRow);
     if (eventFilter) cell->installEventFilter(eventFilter);
     if (nowPlaying && indicatorsOut) indicatorsOut->append(cell->indicatorLabel());
@@ -687,8 +687,8 @@ protected:
         // APK ThemeColor.window/landingpageArtistViewTopColor (ThemeColor.java:50-64).
         // window: light=#ffefefef, dark=#ff1c1c1c (values/colors.xml:94,42).
         // top: dark_header_image_top=#30000000; light_header_image_top=#30000000
-        //      (values/colors.xml:41,93), v23 override @color/white_30_pct=#4dffffff
-        //      (values-v23/colors.xml:4, values/colors.xml:172).
+        // (values/colors.xml:41,93), v23 override @color/white_30_pct=#4dffffff
+        // (values-v23/colors.xml:4, values/colors.xml:172).
         // Qt ADAPTED: deteksi dark dari window palette lightness; warna diambil dari
         // nilai resource APK untuk tema tersebut (bukan hardcode light-only).
         const QWidget *themeSource = window() ? window() : this;
@@ -772,7 +772,7 @@ LandingPageView::LandingPageView(QWidget *parent)
     // + filter sebagai layer belakang LandingPageView (bukan child in-flow 175dp), spacer
     // top_padding di dalam scroll content.
     auto *hero = new QLabel(this);
-    m_headerImage = hero;  // BAG-1 (ADR-008, legacy BAG-01 01i / BAG-06 landing header): padanan ArtistImageBehavior
+    m_headerImage = hero;  // padanan ArtistImageBehavior
     hero->setObjectName(QStringLiteral("header_img"));
     hero->setAttribute(Qt::WA_TransparentForMouseEvents, true);
     auto *heroOpacity = new QGraphicsOpacityEffect(hero);
@@ -784,8 +784,8 @@ LandingPageView::LandingPageView(QWidget *parent)
     // ValueAnimator.ofFloat(0, DEFAULT_SCALE_FACTOR) durasi 1500ms -> setFadeAlpha;
     // alpha akhir = mViewAlpha * mFadeAlpha. Port: QPropertyAnimation pada
     // QGraphicsOpacityEffect::opacity (Q_PROPERTY). Fade in dimulai setelah asset
-    // header dimuat (setAsset), sebelum alpha dinamis di-update lewat updateAlpha().
-    // APK: mFadeAlpha=1.0 default, startFadeInAnimation() -> ValueAnimator 0..1, 1500ms.
+    // header dimuat (setAsset), sebelum alpha dinamis di-update lewat updateAlpha.
+    // APK: mFadeAlpha=1.0 default, startFadeInAnimation -> ValueAnimator 0..1, 1500ms.
     m_fadeAlpha = 0.0f;
     updateAlpha();
     auto *heroFade = new QVariantAnimation(this);
@@ -803,8 +803,8 @@ LandingPageView::LandingPageView(QWidget *parent)
     heroFade->start(QAbstractAnimation::DeleteWhenStopped);
     // APK LandingPageArtistView.startZoomOutAnimation (LandingPageArtistView.java:101-126):
     // ValueAnimator.ofFloat(DEFAULT_SCALE_FACTOR=1.0, 0.0).setDuration(ZOOM_DURATION_MS=3000)
-    //   -> setZoomedMatrix(f): scale = f*ZOOM_FACTOR + DEFAULT_SCALE_FACTOR = f*0.1+1.0,
-    //   interpolator DecelerateInterpolator. f(t)=1-(1-t)^2, t=elapsed/3000.
+    // -> setZoomedMatrix(f): scale = f*ZOOM_FACTOR + DEFAULT_SCALE_FACTOR = f*0.1+1.0,
+    // interpolator DecelerateInterpolator. f(t)=1-(1-t)^2, t=elapsed/3000.
     // Port: QTimer-driven zoom (QPropertyAnimation tidak punya property scale di QLabel).
     m_heroZoomTimer = new QTimer(this);
     m_heroZoomTimer->setInterval(16);
@@ -826,7 +826,7 @@ LandingPageView::LandingPageView(QWidget *parent)
 
     // Spacer in-flow padanan landing_page_top_padding.xml (175dp, transparan).
     auto *heroFrame = new QFrame(content);
-    m_heroFrame = heroFrame; // D-B06-13 click target / kompatibilitas
+    m_heroFrame = heroFrame; // click target / kompatibilitas
     heroFrame->setObjectName(QStringLiteral("top_padding"));
     heroFrame->setFixedHeight(dp(kTopPaddingDp));
     heroFrame->setStyleSheet(QStringLiteral("QFrame#top_padding { background: transparent; }"));
@@ -901,7 +901,7 @@ LandingPageView::LandingPageView(QWidget *parent)
     scroll->setWidget(content);
     outer->addWidget(scroll);
 
-    // BAG-1 (ADR-008; legacy BAG-01 01i / BAG-06 landing, tumpang tindih AGENTS.md §19.6):
+    //
     // ArtistImageBehavior.java:99-112 -> paralaks 0.4x + sinyal toolbar.
     m_landingScrollBar = scroll->verticalScrollBar();
     connect(m_landingScrollBar, &QScrollBar::valueChanged,
@@ -927,7 +927,7 @@ LandingPageView::LandingPageView(QWidget *parent)
     });
 }
 
-// APK LandingPageArtistView.updateAlpha():183-184,277-279
+// APK LandingPageArtistView.updateAlpha:183-184,277-279
 // mAlphaPaint.setAlpha(mViewAlpha*mFadeAlpha*255) diterapkan ke bitmap;
 // mImageFilterPaint (#20000000) tetap terpisah. Di target: opacity effect
 // pada header_img, filter overlay tetap konstan.
@@ -969,7 +969,7 @@ void LandingPageView::updateHeroLayout(int scrollY)
     }
 
     // ArtistImageBehavior.java:100-113 — parallax saat paddingTop == 0.
-    // y = (getY() - dy*0.4f) - topMargin; setTranslationY((dy>=0||y<=0)?y:0).
+    // y = (getY - dy*0.4f) - topMargin; setTranslationY((dy>=0||y<=0)?y:0).
     // APK onScrolled hanya meng-update translationY saat paddingTop==0; ia tidak
     // mereset translationY saat paddingTop>0. Visual translation tetap berlaku.
     // APK tidak punya clamp bawah buatan; hero boleh keluar layar saat scroll jauh.
@@ -1015,7 +1015,7 @@ void LandingPageView::startOverscrollRecovery()
 {
     // ArtistImageBehavior.java:116-158 (RecyclerViewScrollerListener) — saat transisi
     // DRAGGING->IDLE/SETTLING dan paddingTop>0: ValueAnimator.ofInt(paddingTop,0)
-    // (default 300ms, default AccelerateDecelerateInterpolator) + animate().translationY(0).
+    // (default 300ms, default AccelerateDecelerateInterpolator) + animate.translationY(0).
     if (m_overscrollPaddingTop <= 0) {
         m_overscrollIncreasingSize = 0.0f;
         return;
@@ -1069,7 +1069,7 @@ void LandingPageView::handleLandingScroll(int value)
     const int dy = value - m_lastLandingScrollY;
     m_lastLandingScrollY = value;
 
-    // D-B01-14/D-B06-12: ArtistImageBehavior.java:66-88,99-113
+    // ArtistImageBehavior.java:66-88,99-113
     if (m_overscrollPaddingTop == 0) {
         // AIB:102-104 — consume mRemoveDiff sebagai delta parallax saat paddingTop == 0.
         int parallaxDy = dy;
@@ -1077,7 +1077,7 @@ void LandingPageView::handleLandingScroll(int value)
             parallaxDy = m_overscrollRemoveDiff;
             m_overscrollRemoveDiff = 0;
         }
-        // AIB:110-111 — y = (getY() - dy*0.4f) - topMargin; clamp naik ke 0.
+        // AIB:110-111 — y = (getY - dy*0.4f) - topMargin; clamp naik ke 0.
         if (parallaxDy != 0) {
             const float y = m_heroTranslationY - (static_cast<float>(parallaxDy) * 0.4f);
             m_heroTranslationY = (parallaxDy >= 0 || y <= 0.0f) ? y : 0.0f;
@@ -1098,7 +1098,7 @@ void LandingPageView::handleLandingScroll(int value)
 
 bool LandingPageView::eventFilter(QObject *watched, QEvent *event)
 {
-    // D-B06-13 slice 1: klik hero -> artist header state (emit; wiring cross-BAG BLOCKED).
+    // slice 1: klik hero -> artist header state (emit; wiring cross-BAG BLOCKED).
     if (m_heroFrame && watched == m_heroFrame) {
         if (event->type() == QEvent::MouseButtonRelease) {
             auto *me = static_cast<QMouseEvent *>(event);
@@ -1138,7 +1138,7 @@ bool LandingPageView::eventFilter(QObject *watched, QEvent *event)
                 w->setStyleSheet(highlight);
             } else if (event->type() == QEvent::MouseButtonRelease) {
                 w->setStyleSheet(normal);
-                // BAG-1:LandingPageCategoryAdapter.java:521-528.onItemClicked -> onCategoryItemClick.
+                // LandingPageCategoryAdapter.java:521-528.onItemClicked -> onCategoryItemClick.
                 // Klik area 3-dot (contextPressed) tidak memutar, sama seperti APK onContextMenuClicked.
                 auto *me = static_cast<QMouseEvent *>(event);
                 if (me->button() == Qt::LeftButton && !w->property("contextPressed").toBool()) {
@@ -1302,7 +1302,7 @@ void LandingPageView::handleQuickPlayScroll(int scrollY)
     m_lastFabScrollY = scrollY;
     if (dy > 0 && m_quickPlayFab->isVisible()) {
         m_quickPlayScrollHidden = true;
-        m_quickPlayFab->hide(); // APK FAB.hide() + onHidden -> INVISIBLE
+        m_quickPlayFab->hide(); // APK FAB.hide + onHidden -> INVISIBLE
     } else if (dy < 0 && !m_quickPlayFab->isVisible()) {
         m_quickPlayScrollHidden = false;
         m_quickPlayFab->show();
@@ -1353,7 +1353,7 @@ void LandingPageView::setNowPlaying(bool playing)
     for (QLabel *indicator : m_nowPlayingIndicators) {
         if (indicator) {
             // APK: LandingPageItemView.java:322,326 tint play/pause white (-1).
-            // Token padanan: white_100_pct (colors.xml:170 #ffffffff) => sony::white100().
+            // Token padanan: white_100_pct (colors.xml:170 #ffffffff) => sony::white100.
             setAsset(indicator, playing ? kQueuePause : kQueuePlay,
                      dp(kIndicatorSizeDp), dp(kIndicatorSizeDp), Qt::KeepAspectRatio,
                      sony::white100());
@@ -1403,7 +1403,7 @@ void LandingPageView::restoreRecentlyPlayed()
 
 void LandingPageView::setCurrentTrack(int index)
 {
-    // D-B06-05: BAG-9 (ADR-008, legacy BAG-09 backend) frozen → riwayat disimpan di sisi UI dari sinyal
+    // frozen → riwayat disimpan di sisi UI dari sinyal
     // PlaybackController::trackChanged, bukan cursor MediaStore.
     m_currentTrackIndex = index;
     if (index < 0 || index >= m_localTracksCount) {
@@ -1415,7 +1415,7 @@ void LandingPageView::setCurrentTrack(int index)
         m_recentIndices.resize(kRecentlyPlayedLimit);
     }
     saveRecentlyPlayed();
-    // D-B06-09: proksi MediaPlaybackWrapper.incrementInteractionCount
+    // proksi MediaPlaybackWrapper.incrementInteractionCount
     // (player/MediaPlaybackWrapper.java:31,41,51,61,172,275-283).
     QSettings prefs;
     if (prefs.value(QStringLiteral("personal_data_collection_card_dismissed"), false).toBool()) {
@@ -1440,13 +1440,13 @@ void LandingPageView::handleCardAction(int kind, bool positive)
         }
         break;
     case DriveCard:
-        // D-B06-08: tidak ada Google Sign-In/Drive pada desktop.
+        // tidak ada Google Sign-In/Drive pada desktop.
         if (!positive) {
             prefs.setValue(QStringLiteral("google_drive_card_dismissed"), true);
         }
         break;
     case UpdateCard:
-        // D-B06-08: tidak ada Play Store/remote config pada desktop.
+        // tidak ada Play Store/remote config pada desktop.
         if (!positive) {
             prefs.setValue(QStringLiteral("update_card_dismissed"), 1);
         }
@@ -1584,7 +1584,7 @@ bool LandingPageView::handlePlayQueueSwipe(const QPoint &homeLocalPos, int delta
     if (!m_playQueueStrip->rect().contains(stripPos)) {
         return false;
     }
-    // smoothScrollToPosition(..., getColumnCount()) — LandingPagePlayQueueCategory.java:224.
+    // smoothScrollToPosition(..., getColumnCount) — LandingPagePlayQueueCategory.java:224.
     // Satu langkah = satu halaman 3 sel (tidak mengubah mekanisme slide).
     QScrollBar *bar = m_playQueueStrip->horizontalScrollBar();
     const int stride = gridPageStride();
@@ -1617,7 +1617,7 @@ void LandingPageView::refreshFromModel()
     updateQuickPlayFab();
     rebuildCategories();
     // APK LandingPageFragment.java:808-838,855-857: no_content visible hanya jika
-    // localTracksCount == 0 && !categoriesAvailable(). Categories dapat tetap tampil
+    // localTracksCount == 0 && !categoriesAvailable. Categories dapat tetap tampil
     // meski localTracksCount == 0.
     const bool showNoContent = (m_localTracksCount == 0 && !m_categoriesAvailable);
     m_noContent->setVisible(showNoContent);
@@ -1667,7 +1667,7 @@ void LandingPageView::rebuildCategories()
     }
 
     // landing_page_playqueue_category.xml → @id/pq_items.
-    // PlayqueueLinearLayoutManager(ctx, 0, false) = horizontal (APK :104).
+    // PlayqueueLinearLayoutManager(ctx, 0, false) = horizontal (APK:104).
     QPushButton *openButton = nullptr;
     m_categoryLayout->addWidget(
         makeCategoryTitle(kPlayQueue, kOpen, m_categoriesHost, &openButton, this));
@@ -1723,7 +1723,7 @@ void LandingPageView::rebuildCategories()
     m_playQueueStrip->setFixedHeight(inner->height());
     m_playQueueStrip->setWidget(inner);
     m_categoryLayout->addWidget(m_playQueueStrip);
-    // D-B06-18: PlayQueueCategory.setNowPlayingInfo smoothScrollToPosition ke now playing.
+    // PlayQueueCategory.setNowPlayingInfo smoothScrollToPosition ke now playing.
     if (m_currentTrackIndex >= 0 && m_currentTrackIndex < m_localTracksCount) {
         const int page = m_currentTrackIndex / kGridColumns;
         const int x = page * (gridPageWidth() + gridSpacingPx());
@@ -1731,7 +1731,7 @@ void LandingPageView::rebuildCategories()
     }
 
     // Baru diputar: type 0 = trek; judul apa adanya, subtitle null
-    // (RecentlyPlayedCategoryAdapter.java:30-43,47-52). D-B06-05 tetap berlaku.
+    // (RecentlyPlayedCategoryAdapter.java:30-43,47-52). tetap berlaku.
     QString currentAlbum;
     QString currentArtist;
     if (m_model && m_currentTrackIndex >= 0 && m_currentTrackIndex < m_localTracksCount) {
@@ -1758,7 +1758,7 @@ void LandingPageView::rebuildCategories()
             // APK RecentlyPlayedCategory.java:104-105 openAndPlayContent(uri, pos=0).
             index
         });
-        // D-B06-17: RecentlyPlayedCategoryAdapter.isNowPlayingItem match by sourceUri.
+        // RecentlyPlayedCategoryAdapter.isNowPlayingItem match by sourceUri.
         // Desktop proxy: track index == current track.
         recentActive.append(index == m_currentTrackIndex);
     }
@@ -1796,7 +1796,7 @@ void LandingPageView::rebuildCategories()
                 albumValue.isEmpty() ? kUnknownAlbum : albumValue,
                 firstRowByAlbum.value(key, row)
             });
-            // D-B06-17: NewlyAddedCategoryAdapter.isNowPlayingItem match by album/artist.
+            // NewlyAddedCategoryAdapter.isNowPlayingItem match by album/artist.
             const bool active = !currentAlbum.isEmpty() &&
                                 currentAlbum == albumValue.trimmed().toLower() &&
                                 currentArtist == artistValue.trimmed().toLower();
@@ -1813,7 +1813,7 @@ void LandingPageView::rebuildCategories()
                     newlyActive, m_playing, &m_nowPlayingIndicators, this);
 
     // VIEW_TYPE_CARD (LandingPageAdapter.java:26) → landing_page_card.xml.
-    // addCard() (:308-326) menyisipkan kartu di adapter index 1, sebelum
+    // addCard (:308-326) menyisipkan kartu di adapter index 1, sebelum
     // kategori. NBR_OF_CARD_CONCURRENTLY_VISIBLE = 1 (:25): sisanya antre.
     QSettings prefs;
     QVector<int> candidates;
@@ -1821,7 +1821,7 @@ void LandingPageView::rebuildCategories()
         !prefs.value(QStringLiteral("empty_card_dismissed"), false).toBool()) {
         candidates.append(EmptyCard);
     }
-    // D-B06-08: Drive/Update tidak tersedia (Play Services/remote config/Play Store).
+    // Drive/Update tidak tersedia (Play Services/remote config/Play Store).
     if (m_interactionCount > kPersonalCardInteractionLimit &&
         prefs.value(QStringLiteral("pref_key_personal_data_collection_consent"), -1).toInt() != 1 &&
         !prefs.value(QStringLiteral("personal_data_collection_card_dismissed"), false).toBool() &&

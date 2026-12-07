@@ -39,7 +39,7 @@ QLabel *makeLabel(const QString &text, const QString &color, int sp,
 
 QPixmap cropNinePatchMarkers(const QPixmap &px)
 {
-    // ADAPTED: AssetManager loads .9.png as raster including 1px stretch/padding markers.
+    // ADAPTED: AssetManager loads.9.png as raster including 1px stretch/padding markers.
     // For simple background use we crop markers; not full 9-patch stretch rendering.
     if (px.isNull() || px.width() <= 2 || px.height() <= 2)
         return px;

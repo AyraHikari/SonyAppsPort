@@ -11,8 +11,8 @@
 
 // AssetManager — wiring aset APK Sony (res/) -> Qt
 //
-// Sumber: hasil dekompilasi APK read-only (ADR-003). Tidak ada salin aset ke bundle.
-// Acuan: ADR-008 BAG-1..BAG-9 (lihat desktop/src/assets/README.md).
+// Sumber: hasil dekompilasi APK read-only. Tidak ada salin aset ke bundle.
+// Acuan:.. (lihat desktop/src/assets/README.md).
 //
 // Tanggung jawab:
 // - Resolve resource Android (drawable/mipmap/color) berdasarkan nama + DeviceConfig.
@@ -28,7 +28,7 @@ public:
     enum class ResourceKind {
         Unknown,
         RasterImage,   // png/jpg/jpeg/webp
-        NinePatch,     // .9.png
+        NinePatch,     //.9.png
         VectorXml,     // <vector>
         ShapeXml,      // <shape>
         SelectorXml,   // <selector> / color selector
@@ -42,7 +42,7 @@ public:
     };
 
     struct DeviceConfig {
-        int densityDpi = 320;      // xhdpi baseline (ADR-003, 720x1280 @2x)
+        int densityDpi = 320;      // xhdpi baseline
         int smallestWidthDp = 360; // 720dp / density 2.0
         QString orientation;       // "port" / "land" / empty=any
         QString uiModeNight;       // "night" / "notnight" / empty=any

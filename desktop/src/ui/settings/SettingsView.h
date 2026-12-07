@@ -8,9 +8,9 @@ class MprisController;
 class MprisWidget;
 
 // T1-08 Source: res/xml/settings_preferences.xml (urutan kategori/preferensi),
-//               res/layout/customize_my_library.xml, preference.xml,
-//               preference_category_material.xml, sleep_timer_dialog.xml,
-//               update_as_you_play_settings_layout.xml.
+// res/layout/customize_my_library.xml, preference.xml,
+// preference_category_material.xml, sleep_timer_dialog.xml,
+// update_as_you_play_settings_layout.xml.
 // Warna/dimensi/string: res/values/{colors,dimens,strings,styles}.xml.
 // Split per kategori APK (AGENTS §24, konfirmasi user 2026-12-03).
 class SettingsView : public QWidget

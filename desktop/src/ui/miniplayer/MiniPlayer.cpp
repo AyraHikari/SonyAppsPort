@@ -26,7 +26,7 @@
 #include <QResizeEvent>
 
 namespace {
-// ADR-003: 720x1280 px = 360x640 dp @2x -> 1 dp = 2 px.
+// 720x1280 px = 360x640 dp @2x -> 1 dp = 2 px.
 constexpr int kDp = 2;
 
 // mini_player.xml (@dimen/... dimana tersedia; 3.0dip untuk progress dari atribut layout).
@@ -42,7 +42,7 @@ constexpr int kTimerBannerHeight = 40 * kDp;    // @dimen/timer_banner_height
 constexpr int kTimerCancelWidth = 80 * kDp;     // @dimen/timer_cancel_button_width
 constexpr int kSleeptimerPadding = 10 * kDp;    // @dimen/sleeptimer_padding
 
-// Light default sesuai APK (colors.xml + drawable selector); pasangan Dark di gate legacy BAG-04 (pra-ADR-008, ADR-008 BAG-7 MiniPlayer).
+// Light default sesuai APK (colors.xml + drawable selector); pasangan Dark di gate (pra-, MiniPlayer).
 inline QString kMiniPlayerBg() { return sony::activeMiniPlayerBg().name(QColor::HexArgb); } // mini_player bg light/dark (:111/:59)
 inline QString kProgressBg() { return sony::activeMiniPlayerProgressBg().name(QColor::HexArgb); } // mini_player progress bg light/dark (:112/:60)
 inline QString kProgressFg() { return sony::activeMaterialAccent().name(QColor::HexArgb); } // mini_player_progress_style.xml light/dark via ThemeColor.themeSwitch
@@ -283,7 +283,7 @@ MiniPlayer::MiniPlayer(QWidget *parent)
     infoLayout->addStretch(1);
 
     // @id/title: style TextAppearance.AppCompat.Subhead (16sp), paddingBottom=1dip.
-    // APK MiniPlayerFragment.updateTrack(): no-track -> empty title.
+    // APK MiniPlayerFragment.updateTrack: no-track -> empty title.
     m_title = new QLabel(QString(), info);
     m_title->setObjectName(QStringLiteral("title"));
     m_title->setWordWrap(false);
@@ -294,7 +294,7 @@ MiniPlayer::MiniPlayer(QWidget *parent)
                                .arg(16 * kDp));
 
     // @id/artist: textSize=14sp, textColor=?android:textColorSecondary, paddingTop=1dip.
-    // APK MiniPlayerFragment.updateTrack(): no-track -> empty artist.
+    // APK MiniPlayerFragment.updateTrack: no-track -> empty artist.
     m_artist = new QLabel(QString(), info);
     m_artist->setObjectName(QStringLiteral("artist"));
     m_artist->setWordWrap(false);
@@ -312,7 +312,7 @@ MiniPlayer::MiniPlayer(QWidget *parent)
     buttonLayout->setSpacing(0);
     buttonLayout->setAlignment(Qt::AlignVCenter);
 
-    // B04-G02/G03 (izin eksplisit, legacy BAG-04 FROZEN; ADR-008 BAG-7 MiniPlayer): APK MiniPlayerFragment.java:228-243
+    // B04-G02/G03 (izin eksplisit, FROZEN; MiniPlayer): APK MiniPlayerFragment.java:228-243
     // prev/next = ImageButton + PreviousDrawable/NextDrawable; pause = PlayPauseButton.
     // Reuse PlayControlWidgets (APK-faithful drawables), foreground ikut tema (android:colorForeground).
     const QColor controlFg = sony::activeForeground(); // foreground_material_light/dark (colors.xml:85/84)
@@ -357,8 +357,8 @@ MiniPlayer::MiniPlayer(QWidget *parent)
     miniLayout->addWidget(row);
     outer->addWidget(miniRow);
 
-    // ADR-004 Fase 4: tombol mengirim perintah ke PlaybackController; ikon dan
-    // teks di-update dari state nyata lewat setPlaying()/setTrackInfo().
+    // Fase 4: tombol mengirim perintah ke PlaybackController; ikon dan
+    // teks di-update dari state nyata lewat setPlaying/setTrackInfo.
     QObject::connect(m_play, &QAbstractButton::clicked, this, &MiniPlayer::playPauseRequested);
     QObject::connect(m_prev, &QAbstractButton::clicked, this, &MiniPlayer::previousRequested);
     QObject::connect(m_next, &QAbstractButton::clicked, this, &MiniPlayer::nextRequested);
@@ -370,7 +370,7 @@ void MiniPlayer::setTrackInfo(const QString &title, const QString &artist, const
                              int skipDirection)
 {
     // B04-G05: APK MiniPlayerInfoLayout.startTransition(skipDirection)
-    // APK MiniPlayerFragment.updateTrack(): passes playerState.getSkipDirection().
+    // APK MiniPlayerFragment.updateTrack: passes playerState.getSkipDirection.
     if (m_infoWidget) {
         if (auto *il = dynamic_cast<MiniPlayerInfoLayout*>(m_infoWidget))
             il->startTransition(skipDirection);
@@ -562,7 +562,7 @@ void MiniPlayer::setTimerCountdown(const QString &text)
 
 float MiniPlayer::artTranslationLength() const
 {
-    // APK MiniPlayerImageView.translationLength(): (layoutDirection==0 ? -1 : 1) * width * TRANSLATE
+    // APK MiniPlayerImageView.translationLength: (layoutDirection==0 ? -1: 1) * width * TRANSLATE
     const bool ltr = layoutDirection() != Qt::RightToLeft;
     return (ltr ? -1.0f : 1.0f) * kArtSize * 1.0f;
 }
@@ -596,7 +596,7 @@ bool MiniPlayer::eventFilter(QObject *watched, QEvent *event)
         // APK mini_player_background_selector.xml: pressed=#4d808080, default=light_theme_mini_player_bg
         if (event->type() == QEvent::MouseButtonPress) {
             m_miniplayer->setStyleSheet(QStringLiteral("QWidget#miniplayer { background: %1; }")
-                                            .arg(sony::pressedColor().name(QColor::HexArgb))); // :146 pressed
+                                            .arg(sony::pressedColor().name(QColor::HexArgb))); // 146 pressed
         } else if (event->type() == QEvent::MouseButtonRelease
                    || event->type() == QEvent::Leave) {
             m_miniplayer->setStyleSheet(QStringLiteral("QWidget#miniplayer { background: %1; }").arg(kMiniPlayerBg()));

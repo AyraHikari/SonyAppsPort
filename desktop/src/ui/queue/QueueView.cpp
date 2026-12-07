@@ -31,7 +31,7 @@ namespace {
 
 namespace {
 
-// 720x1280 px = 360x640 dp @2x (ADR-003). Angka berasal dari dimens.xml /
+// 720x1280 px = 360x640 dp @2x. Angka berasal dari dimens.xml /
 // styles.xml / listitem_playqueue.xml / listitem_expandable_frame.xml Sony.
 constexpr int kPxPerDp = 2;
 constexpr int kRowHeightPx = 64 * kPxPerDp;            // listitem_height
@@ -91,7 +91,7 @@ QPixmap sonyPixmap(const QString &name, const QSize &size)
 QPixmap tintedSonyPixmap(const QString &name, const QSize &size, const QColor &tint)
 {
     // B05-A03 APK: PlayIndicatorView.java:31-34
-    //   setPlayIndicator -> UIUtils.getTintedDrawable(getContext(), i)
+    // setPlayIndicator -> UIUtils.getTintedDrawable(getContext, i)
     // Qt: tint mask pixmap dengan warna tema kontrol (control normal).
     QPixmap src = sonyPixmap(name, size);
     if (src.isNull()) return src;
@@ -158,8 +158,8 @@ QueueView::QueueView(QWidget *parent)
     m_queue = new QListWidget(this);
     m_queue->setObjectName(QStringLiteral("play_queue_list"));
     // B05-A01 APK: frag_library_rearrangeable_list.xml
-    //   paddingTop/Bottom="@dimen/default_list_vertical_padding" (8dp)
-    //   clipToPadding="false"  divider="@null"  dividerHeight="@dimen/default_list_item_spacing" (2dp)
+    // paddingTop/Bottom="@dimen/default_list_vertical_padding" (8dp)
+    // clipToPadding="false" divider="@null" dividerHeight="@dimen/default_list_item_spacing" (2dp)
     // Qt: padding via stylesheet (best effort); clipToPadding false tidak punya
     // padanan langsung QListWidget — batasan framework, dicatat faktual.
     // Divider list null+2dp: row sudah punya divider internal (listitem_expandable_frame.xml#divider);
@@ -176,12 +176,12 @@ QueueView::QueueView(QWidget *parent)
     m_queue->setSpacing(0);
     m_queue->setFrameShape(QFrame::NoFrame);
     m_queue->setSelectionMode(QAbstractItemView::SingleSelection);
-    // Q-4: reorder nyata butuh sinkronisasi model/BAG-9; jangan aktifkan reorder UI palsu.
+    // Q-4: reorder nyata butuh sinkronisasi model/; jangan aktifkan reorder UI palsu.
     m_queue->setDragDropMode(QAbstractItemView::NoDragDrop);
     m_queue->setDefaultDropAction(Qt::IgnoreAction);
 
     // B05-A01: ProgressBar id/progress_bar visibility=gone centerInParent style ProgressSpinner.
-    // Placeholder hidden; binding loading state BLOCKED (BAG-9 ADR-008, legacy BAG-09/provider).
+    // Placeholder hidden; binding loading state BLOCKED (/provider).
     auto *listContainer = new QWidget(this);
     auto *grid = new QGridLayout(listContainer);
     grid->setContentsMargins(0, 0, 0, 0);
@@ -222,7 +222,7 @@ QueueView::QueueView(QWidget *parent)
         emit trackActivated(row); // B05-N04: wiring controller di MainWindow (overlap izin)
     });
 
-    // TODO(T1-05): drag reorder baru mengubah urutan visual, belum model (ADR-004).
+    // TODO(T1-05): drag reorder baru mengubah urutan visual, belum model.
 }
 
 void QueueView::refreshPlayIndicators()
@@ -248,14 +248,14 @@ void QueueView::refreshPlayIndicators()
             else state = PAUSED;
         }
         // B05-A02 APK: PlayqueueAdapter.java:65-84
-        //   NONE -> playIndicator.setVisibility(4) (INVISIBLE, space kept)
-        //   BUFFERING/PLAYING/PAUSED -> VISIBLE(0)
+        // NONE -> playIndicator.setVisibility(4) (INVISIBLE, space kept)
+        // BUFFERING/PLAYING/PAUSED -> VISIBLE(0)
         // Qt: wrap selalu visible dengan ukuran tetap; children disembunyikan saat NONE.
         if (indicatorWrap) indicatorWrap->setVisible(true);
         if (indicatorSpinner) indicatorSpinner->setVisible(state == BUFFERING);
         if (indicatorIcon) {
             indicatorIcon->setVisible(state == PLAYING || state == PAUSED);
-            // B05-A03 APK: PlayIndicatorView.java:31-34 + UIUtils.getTintedDrawable()
+            // B05-A03 APK: PlayIndicatorView.java:31-34 + UIUtils.getTintedDrawable
             // Dark theme => tint WHITE; non-dark => drawable asli tanpa tint.
             const bool dark = sony::isDarkTheme();
             const QColor tint = sony::white100();
@@ -330,7 +330,7 @@ void QueueView::setRowHighRes(int row, bool highRes, bool enabled)
 void QueueView::updateEmptyState()
 {
     // B05-A08 APK: strings.xml:615
-    //   music_nocontent_category_play_queue="There are no songs in the play queue"
+    // music_nocontent_category_play_queue="There are no songs in the play queue"
     // Tampilkan saat queue kosong. Kondisi penuh APK (loading/provider/error)
     // tidak bisa dibuktikan di Qt saat ini -> jangan klaim penuh parity.
     const bool empty = (m_queue->count() == 0);
@@ -378,7 +378,7 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
         rowLayout->addWidget(handle);
 
         // @id/play_indicator (PlayIndicatorView, ic_queue_play / ic_queue_pause).
-        // B05-N05: lokal container icon+spinner, tidak ubah playindicator.xml (legacy BAG-03 shared; ADR-008 BAG-5 Player full screen).
+        // B05-N05: lokal container icon+spinner, tidak ubah playindicator.xml.
         auto *indicator = new QWidget(row);
         indicator->setObjectName(QStringLiteral("play_indicator"));
         indicator->setFixedSize(kIndicatorPx, kIndicatorPx);
@@ -425,7 +425,7 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
         duration->setObjectName(QStringLiteral("text3"));
         duration->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
         // B05-A04 APK: PlayqueueAdapter.java:127-133
-        //   if (i >= 0) { text3 VISIBLE, formatDuration(i/1000) } else { text3 INVISIBLE(4) }
+        // if (i >= 0) { text3 VISIBLE, formatDuration(i/1000) } else { text3 INVISIBLE(4) }
         // Qt: INVISIBLE = space kept (retainSizeWhenHidden) + hidden.
         retainSpaceWhenHidden(duration);
         if (durationMs < 0) {
@@ -443,8 +443,8 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
 
         // @id/high_res_indicator (visibility=gone di resource).
         // B05-A05 APK: highres_icon_selector.xml
-        //   enabled=true  -> @drawable/hr_indicator_list_normal
-        //   enabled=false -> @drawable/hr_indicator_list_disabled
+        // enabled=true -> @drawable/hr_indicator_list_normal
+        // enabled=false -> @drawable/hr_indicator_list_disabled
         // Binding HD audio belum ada (BLOCKED data) -> default hidden, jangan hardcode true.
         auto *highRes = new QLabel(row);
         highRes->setObjectName(QStringLiteral("high_res_indicator"));
@@ -479,11 +479,11 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
         menu->setIcon(QIcon(AssetManager::pixmap(QStringLiteral("ic_more_vertical.png"))));
         menu->setIconSize(QSize(kContextIconPx, kContextIconPx));
         // B05-N12 APK: res/drawable/context_menu_touch_area_selector.xml
-        //   default=transparent
-        //   pressed (focused/unfocused)=@drawable/list_selector_background_pressed_light
-        //   focused=@drawable/list_selector_background_focused_light
+        // default=transparent
+        // pressed (focused/unfocused)=@drawable/list_selector_background_pressed_light
+        // focused=@drawable/list_selector_background_focused_light
         // v21: res/drawable-v21/context_menu_touch_area_selector.xml uses
-        //   ?android:selectableItemBackgroundBorderless (ripple) - batasan Qt, didokumentasikan faktual.
+        // ?android:selectableItemBackgroundBorderless (ripple) - batasan Qt, didokumentasikan faktual.
         // Disabled: selector tidak punya item disabled; Qt tetap menjaga transparent.
         const QString pressedBg = AssetManager::findDrawable(QStringLiteral("list_selector_background_pressed_light.9.png"));
         const QString focusedBg = AssetManager::findDrawable(QStringLiteral("list_selector_background_focused_light.9.png"));
@@ -508,7 +508,7 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
         // APK PlayqueueFragment.java:213-243 builds
         // the row context menu (title section + conditional actions). Go to
         // artist/album are wired now via openCategoryDetail (same signals as
-        // Search); Dequeue/AddTo/Send/Edit/Favourites remain BAG-9 backend.
+        // Search); Dequeue/AddTo/Send/Edit/Favourites remain backend.
         connect(menu, &QPushButton::clicked, this, [this, menu, rowTitle, rowArtist, rowAlbum]() {
             QMenu m(menu);
             if (!rowTitle.isEmpty()) m.addSection(rowTitle);
@@ -545,7 +545,7 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
 
 void QueueView::setModel(LibraryModel *model)
 {
-    // D-B05-NEW-01: lepas semua koneksi QueueView<-model sebelum bind/rebuild
+    // lepas semua koneksi QueueView<-model sebelum bind/rebuild
     // (termasuk kasus model sama / modelReset) untuk mencegah koneksi duplikat.
     if (m_model) {
         disconnect(m_model, nullptr, this, nullptr);
@@ -564,7 +564,7 @@ void QueueView::setModel(LibraryModel *model)
                m_model->data(index, LibraryModel::AlbumRole).toString(),
                durationMs);
     }
-    // D-B05-NEW-01 / D-B09-NEW-08: rebuild rows; jangan mengarang state playback.
+    // rebuild rows; jangan mengarang state playback.
     // Clamp index lama; sync nyata tetap datang dari PlaybackUiCoordinator/PlaybackController.
     if (m_playingRow >= count) m_playingRow = -1;
     refreshPlayIndicators();

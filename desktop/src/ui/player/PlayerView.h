@@ -18,7 +18,7 @@ class ArtPagerView;
 class BackPlateView;
 
 // T1-03 Source: PlayerActivity, full_player.xml, playindicator.xml,
-//              smali/.../fullplayer
+// smali/.../fullplayer
 class PlayerView : public QWidget
 {
     Q_OBJECT
@@ -26,7 +26,7 @@ public:
     explicit PlayerView(QWidget *parent = nullptr);
 
 public slots:
-    // ADR-004 Fase 4: state berasal dari PlaybackController.
+    // Fase 4: state berasal dari PlaybackController.
     void setLibraryModel(LibraryModel *model);
     void setTrackInfo(int index, const QString &title, const QString &artist,
                       const QString &album, const QString &path,

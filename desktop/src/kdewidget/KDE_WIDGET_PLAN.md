@@ -88,7 +88,7 @@ Semua path relatif terhadap root repo APK (`res/`).
 
 1. **Audit smali AppWidgetProvider** (`MusicWidgetProvider`, update/intent handlers) untuk memastikan mapping state/playback/loading yang akurat sebelum perilaku diklaim.
 2. **Konversi 9-patch** `widget_plate.9.png` dan `item_focused.9.png` dengan bukti inset.
-3. **Pilih densitas PNG** (xxhdpi disarankan) dan salin ke packaging plasmoid dengan catatan provenance ADR-003.
+3. **Pilih densitas PNG** (xxhdpi disarankan) dan salin ke packaging plasmoid.
 4. **Implement MPRIS DataEngine/DBus binding** di QML (Plasma 6 `org.kde.plasma.private.mpris` atau DBus interface).
 5. **Wire state:** play/pause swap, loading spinner, disabled states, focus/hover, art fallback.
 6. **Verifikasi visual** side-by-side terhadap `widget_preview.png` + `musicwidget.xml` (bukti visual untuk rendering; bukti kode sudah cukup untuk perbedaan struktur — AGENTS §23).

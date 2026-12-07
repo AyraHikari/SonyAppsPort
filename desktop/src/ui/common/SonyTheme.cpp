@@ -19,7 +19,7 @@ QStringList candidatePaths()
         paths.append(QString::fromUtf8(override.constData()));
     }
     // Font Android yang diminta pengguna. fc-query melaporkan family "Roboto",
-    // tetapi berkasnya memang bernama DroidSans.ttf (lihat ADR-006).
+    // tetapi berkasnya memang bernama DroidSans.ttf (lihat ).
     paths.append(QDir::homePath() + QStringLiteral("/.local/share/fonts/d/DroidSans.ttf"));
     paths.append(QStringLiteral("/usr/share/fonts/truetype/droid/DroidSans.ttf"));
     return paths;
@@ -191,12 +191,12 @@ QColor sony::darkThemeStatusBarColor()
 
 QColor sony::primaryTextLight()
 {
-    return QColor(QStringLiteral("#de000000")); // colors.xml:18 black_87_pct / :105 primary_text
+    return QColor(QStringLiteral("#de000000")); // colors.xml:18 black_87_pct /:105 primary_text
 }
 
 QColor sony::secondaryTextLight()
 {
-    return QColor(QStringLiteral("#8a000000")); // colors.xml:17 black_54_pct / :109 secondary_text
+    return QColor(QStringLiteral("#8a000000")); // colors.xml:17 black_54_pct /:109 secondary_text
 }
 
 QColor sony::primaryTextDark()

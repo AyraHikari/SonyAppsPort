@@ -13,12 +13,12 @@ class QTimer;
 class QStackedWidget;
 
 // T1-07 — struktur sumber (res/ hasil dekompilasi):
-//   res/layout/frag_search.xml -> @id/search_list (RecyclerView), @id/empty_search_state
-//                                  (TextView visibility=gone), @id/progress_bar (visibility=gone)
-//   res/layout/listitem_search.xml -> @id/image, @id/text1, @id/text2 (13.0sp),
-//                                       @id/context_menu_icon, @id/context_menu_touch_area
+// res/layout/frag_search.xml -> @id/search_list (RecyclerView), @id/empty_search_state
+// (TextView visibility=gone), @id/progress_bar (visibility=gone)
+// res/layout/listitem_search.xml -> @id/image, @id/text1, @id/text2 (13.0sp),
+// @id/context_menu_icon, @id/context_menu_touch_area
 //
-// ADR-003: 360x640 dp @2x (1dp/1sp = 2px). ADR-004 Fase 4: filter dari data backend
+// 360x640 dp @2x (1dp/1sp = 2px). Fase 4: filter dari data backend
 // LibraryModel; tidak ada backend/filesystem/ID3/audio.
 class SearchView : public QWidget
 {

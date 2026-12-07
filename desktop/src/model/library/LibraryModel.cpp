@@ -338,7 +338,7 @@ LibraryModel::LibraryModel(QObject *parent) : QAbstractListModel(parent)
     loadPlaylists();
 }
 
-// BAG-2 (ADR-008, legacy BAG-02 library) / legacy BAG-09 (pra-ADR-008, data/backend; TODO: konfirmasi padanan ADR-008) — SmartPlaylistUtils.java:19-23 (ID 5/6/7/4). Nama dari
+// (pra-, data/backend; TODO: konfirmasi padanan ) — SmartPlaylistUtils.java:19-23 (ID 5/6/7/4). Nama dari
 // strings.xml:693,678,673,674; art dari drawable-nodpi yang sama.
 void LibraryModel::loadPlaylists()
 {
@@ -352,7 +352,7 @@ void LibraryModel::loadPlaylists()
     m_playlists.append({ QStringLiteral("Favorites"), QStringLiteral("smart:4"),
                          QStringLiteral("music_lib_playlist_favourites.jpg"), false, true });
 
-    // ADAPTED: SQLite MusicInfoStore → QSettings (legacy BAG-09 pra-ADR-008 dibuka dengan izin
+    // ADAPTED: SQLite MusicInfoStore → QSettings ( pra-dibuka dengan izin
     // khusus 2026-11-30). Kunci merepresentasikan IS_HIDDEN & daftar playlist.
     const QSettings settings(QStringLiteral("SonyMusic"), QStringLiteral("Desktop"));
     const QStringList names = settings.value(QStringLiteral("playlists/user")).toStringList();
@@ -427,8 +427,8 @@ void LibraryModel::setPlaylistHidden(const QString &path, bool hidden)
         return;
     }
     persistPlaylists();
-    // D-B09-NEW-08: playlist-only mutation; tracks unchanged.
-    // Out-of-scope playlist views must listen to playlistsChanged().
+    // playlist-only mutation; tracks unchanged.
+    // Out-of-scope playlist views must listen to playlistsChanged.
     emit playlistsChanged();
 }
 
@@ -600,7 +600,7 @@ void LibraryModel::scan(const QStringList &directories)
                          duration});
     }
     endResetModel();
-    // D-B09-NEW-08: track source reset; distinct from playlist-only mutations.
+    // track source reset; distinct from playlist-only mutations.
     emit tracksReset();
     if (qEnvironmentVariableIsSet("SONY_MUSIC_VERBOSE")) {
         qDebug().noquote() << QStringLiteral("SCAN_FINISHED=%1").arg(m_tracks.size());

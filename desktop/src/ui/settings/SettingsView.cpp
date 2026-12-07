@@ -71,7 +71,7 @@ void addHeading(QListWidget *list, const QString &title)
     list->setItemWidget(item, wrap);
 }
 
-// A6/D-B09-NEW-07a: ClearAudio+ audtool side effect only when audtool backend is
+// A6/-07a: ClearAudio+ audtool side effect only when audtool backend is
 // active/available. Consistent with PlaybackController A1 policy:
 // - SONY_MUSIC_BACKEND=qt -> false
 // - SONY_MUSIC_BACKEND=audacious|audtool -> audtool executable required
@@ -260,7 +260,7 @@ void showQuickPlayDialog(QWidget *parent)
     // quick_play_selection.xml:19 src=@drawable/quick_play_settings tint=?colorControlNormal
     const QPixmap qpIcon = AssetManager::pixmap(QStringLiteral("quick_play_settings.png"));
     if (!qpIcon.isNull()) {
-        // colorControlNormal mengikuti tema (light black_87_pct / dark white_100_pct) => activePrimaryText()
+        // colorControlNormal mengikuti tema (light black_87_pct / dark white_100_pct) => activePrimaryText
         selectPlaylistButton->setPixmap(tintedIcon(qpIcon, sony::activePrimaryText()).pixmap(qpIcon.size()));
     }
     selectPlaylistButton->setAlignment(Qt::AlignCenter);
@@ -343,7 +343,7 @@ void showCustomizeMyLibraryDialog(QWidget *parent)
 }
 
 // settings_preferences.xml:18 ListPreference Theme
-// APK wiring: UIUtils.isUseDarkTheme() reads KEY_PREF_THEME (default light).
+// APK wiring: UIUtils.isUseDarkTheme reads KEY_PREF_THEME (default light).
 void showThemeDialog(QWidget *parent)
 {
     QDialog dlg(parent);
@@ -484,7 +484,7 @@ SettingsView::SettingsView(QWidget *parent)
             auto *l=new QVBoxLayout(&dlg);
             const QString path = QStandardPaths::writableLocation(QStandardPaths::MusicLocation).isEmpty() ? QStringLiteral("~/Music") : QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
             l->addWidget(settings_detail::makeText(path,settings_detail::kTitleText(),settings_detail::dp(16),&dlg));
-            l->addWidget(settings_detail::makeText(QStringLiteral("Default scan folder (ADR-007)."),settings_detail::kSummaryText(),settings_detail::dp(14),&dlg));
+            l->addWidget(settings_detail::makeText(QStringLiteral("Default scan folder."),settings_detail::kSummaryText(),settings_detail::dp(14),&dlg));
             auto *b=new QPushButton(QStringLiteral("OK"),&dlg); QObject::connect(b,&QPushButton::clicked,&dlg,&QDialog::accept); l->addWidget(b,0,Qt::AlignRight); dlg.exec();
         }
         else if (n == QStringLiteral("audacious_rescan")) {

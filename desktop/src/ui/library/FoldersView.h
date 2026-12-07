@@ -8,7 +8,7 @@ class QListWidgetItem;
 class LibraryModel;
 class QLabel;
 
-// BAG-3 (ADR-008): FoldersFragment (folders list) — minimal Step 1.
+// FoldersFragment (folders list) — minimal Step 1.
 // APK: library/FoldersFragment.java + FoldersAdapter.java + res/layout/listitem_folder.xml
 class FoldersView : public QWidget
 {
