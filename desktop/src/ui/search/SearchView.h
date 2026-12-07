@@ -82,6 +82,6 @@ private:
     QList<HistoryEntry> m_history; // B07-N03 ADAPTED desktop
     QString m_savedPreCollapseQuery; // MusicSearchView.java:24-34 ADAPTED (widget persists in Qt)
     int m_hoverContextRow = -1;     // B07-N02
-    qint64 m_lastActivateMs = 0;    // D-ADR008-BAG3-06: dedupe klik ganda itemClicked+itemActivated
+    qint64 m_lastActivateMs = 0;    // dedupe klik ganda itemClicked+itemActivated
     QString m_lastActivateKey;
 };

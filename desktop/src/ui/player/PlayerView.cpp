@@ -101,7 +101,7 @@ QPushButton *iconButton(const QString &asset, const QSize &iconSize,
 
 QString formatElapsed(int seconds)
 {
-    // D-ADR008-DURATION-03: canonical formatter lives in SonyTheme
+    // canonical formatter lives in SonyTheme
     // (identical StringUtils port; kept as a local alias for call sites).
     return sony::formatDuration(seconds);
 }

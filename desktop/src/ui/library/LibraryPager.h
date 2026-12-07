@@ -36,7 +36,7 @@ public:
     void toggleAlbumsGridMode();
     void openPlaylistSortDialog(QWidget *parent);
     bool handleBack(); // 02f: back from drill-down detail
-    // D-ADR008-BAG3-02: open a category detail by key. Shared by the
+    // open a category detail by key. Shared by the
     // navigateToCategoryDetail signal path and by Search activation in
     // MainWindow (APK SearchFragment.openAlbum/openArtist open the specific
     // AlbumFragment/ArtistFragment detail, not just the category tab).

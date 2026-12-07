@@ -37,7 +37,7 @@ namespace {
 
 static QString formatTrackDuration(qint64 ms)
 {
-    // D-ADR008-DURATION-03: canonical StringUtils formatter in SonyTheme;
+    // canonical StringUtils formatter in SonyTheme;
     // <=0 (unknown, model sentinel -1) stays hidden in library rows.
     if (ms <= 0) return QString();
     return sony::formatDuration(static_cast<int>(ms / 1000));
@@ -1092,7 +1092,7 @@ void LibraryView::updatePlaylistManageUi()
         m_createPlaylistHeader->setVisible(m_playlistManagePage && !m_playlistManageMode && !m_inDetail);
     }
     if (m_title) {
-        // D-ADR008-BAG3-02: in detail the header title is the detail key
+        // in detail the header title is the detail key
         // (artist/album name, set by enterDetail()); do not overwrite it here.
         m_title->setText(m_playlistManageMode ? kManagePlaylists
                            : (m_inDetail ? m_detailKey : kLibraryTitle));

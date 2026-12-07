@@ -395,7 +395,7 @@ SearchView::SearchView(QWidget *parent)
         m_clearAction->setVisible(!m_input->text().isEmpty());
     }
     loadHistory();
-    // D-ADR008-BAG3-06: APK SearchFragment.java:480-499 activates on single tap
+    // APK SearchFragment.java:480-499 activates on single tap
     // (onSearchItemClicked). QListWidget::itemActivated fires only on
     // double-click/Enter, so mouse single clicks use itemClicked with the same
     // handler. Clicks in the right-edge context touch area are excluded here:
@@ -543,7 +543,7 @@ void SearchView::addResultItem(ResultKind kind, int sourceRow, const QString &ti
 QPixmap SearchView::resolveResultArt(ResultKind kind, int sourceRow,
                                      const QString &titleText, const QString &path) const
 {
-    // D-ADR008-BAG3-04: APK search art chain (ArtDecoder.java:249-255 +
+    // APK search art chain (ArtDecoder.java:249-255 +
     // SearchAdapter.java:200-232) is real art -> generated artwork seeded by the
     // displayed title text -> default icon. Artist rows have no real-art source
     // on desktop, so they go straight to generated -> default artist icon.
@@ -589,7 +589,7 @@ void SearchView::applyFilter(const QString &query)
         showHistory();
         return;
     }
-    // D-ADR008-BAG3-03: APK Search.java:64-107 (per-type gating + match
+    // APK Search.java:64-107 (per-type gating + match
     // priority), SearchQueryResult.java:84-103 (sort by priority then name,
     // crop 10 per type, toList order Tracks->Artists->Albums). Priority values
     // from SearchConstants.java:17-23 (VERY_HIGH=4 .. NO_MATCH=-1); delimiters

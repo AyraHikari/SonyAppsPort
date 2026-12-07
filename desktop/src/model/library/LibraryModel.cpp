@@ -556,7 +556,7 @@ void LibraryModel::scan(const QStringList &directories)
         QString artist;
         QString album;
         QString genre;
-        qint64 duration = -1; // D-ADR008-DURATION-02: unknown until a parser below computes one
+        qint64 duration = -1; // unknown until a parser below computes one
         qint64 tagBytes = 0;
         const QByteArray head = file.read(10);
         QByteArray embeddedArt;

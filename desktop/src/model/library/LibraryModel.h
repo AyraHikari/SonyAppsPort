@@ -64,7 +64,7 @@ private:
         QString genre;
         QString path;
         QString artPath; // APK: AlbumArtUtils.getAlbumArtUri(artist,album) -> MusicInfoStore; desktop: folder/embedded heuristic
-        qint64 durationMs = -1; // D-ADR008-DURATION-02: -1 = unknown (APK MediaStore), 0 is a real duration
+        qint64 durationMs = -1; // -1 = unknown (APK MediaStore), 0 is a real duration
     };
     QVector<Track> m_tracks;
 

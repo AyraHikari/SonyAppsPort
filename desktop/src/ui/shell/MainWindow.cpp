@@ -441,7 +441,7 @@ MainWindow::MainWindow(QWidget *parent)
         if (controller) controller->playIndex(sourceRow);
         openPlayer(); // ADR-008 BAG-5: MusicUtils.openPlayerFragment padanan
     });
-    // D-ADR008-BAG3-02: APK SearchFragment.openArtist/openAlbum opens the
+    // APK SearchFragment.openArtist/openAlbum opens the
     // specific detail (ArtistFragment/AlbumFragment.newInstance), not just
     // the category tab. Empty key keeps the previous tab-only fallback.
     connect(m_searchView, &SearchView::artistActivated, this, [this, libraryPager, tabs](const QString &artist) {
@@ -474,7 +474,7 @@ MainWindow::MainWindow(QWidget *parent)
             controller->playIndex(row);
         }
     });
-    // D-ADR008-BAG4-02 (partial): Go to artist/album from the queue row menu
+    // Go to artist/album from the queue row menu
     // opens the specific detail, same handlers as Search activation above.
     connect(queueView, &QueueView::artistActivated, this, [this, libraryPager, tabs](const QString &artist) {
         navigateToPage(PageLibrary); // ADR-008 BAG-2: MyLibraryFragment navigation
@@ -702,7 +702,7 @@ MainWindow::MainWindow(QWidget *parent)
         tabs->setVisible(libraryActive); // APK: setAppBarFooter add/remove on MyLibrary
         if (m_appBar) m_appBar->setFixedHeight(libraryActive ? (kActionBarSize + kTabHeight) : kActionBarSize);
         m_searchToolbarHost.setExpanded(page == PageSearch);
-        // D-ADR008-BAG3-05: APK SearchFragment.java:551-553 drawer indicator
+        // APK SearchFragment.java:551-553 drawer indicator
         // BACK while search is shown + closeAndLockDrawer on expand (:319).
         // The menu button becomes Back (click handled below) and the drawer
         // stays locked; leaving Search restores hamburger/manage Close icon.
@@ -828,7 +828,7 @@ MainWindow::MainWindow(QWidget *parent)
     });
     syncTabsForPage(stack->currentIndex());
     updateLibraryToolbarActions();
-    // D-ADR008-BAG3-05: while Search is active the menu button is Back
+    // while Search is active the menu button is Back
     // (APK SearchFragment.java:402-404 home collapses the search action view
     // -> closeFragment pops "search_result"). Drawer toggle is locked in
     // this state (syncTabsForPage), so this handler effectively owns it.
@@ -843,7 +843,7 @@ MainWindow::MainWindow(QWidget *parent)
         updateLibraryToolbarActions();
         // 02m: PlaylistsFragment.java:2472,2509 closeAndLockDrawer/unlockDrawer;
         // DrawerIndicator.CLOSE (ic_close.png) + nav click exits manage mode.
-        if (m_navDrawer) m_navDrawer->setDrawerLocked(managing || (m_stack && m_stack->currentIndex() == PageSearch)); // D-ADR008-BAG3-05: stay locked while Search active
+        if (m_navDrawer) m_navDrawer->setDrawerLocked(managing || (m_stack && m_stack->currentIndex() == PageSearch)); // stay locked while Search active
         if (m_menuButton) {
             if (managing) {
                 const QPixmap closePx = AssetManager::pixmap(QStringLiteral("ic_close.png"));

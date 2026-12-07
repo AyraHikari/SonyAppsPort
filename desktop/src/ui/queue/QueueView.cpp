@@ -25,7 +25,7 @@
 
 
 namespace {
-// D-ADR008-DURATION-03: duration formatting delegates to
+// duration formatting delegates to
 // sony::formatDuration (SonyTheme, canonical StringUtils port).
 } // namespace
 
@@ -505,7 +505,7 @@ void QueueView::addRow(int index, const QString &rowTitle, const QString &rowArt
         // APK: PlayqueueFragment options menu (play_queue.xml) punya Save (level halaman).
         // Per-row context menu APK lewat registerForContextMenu(MedialibContextMenu) — isi belum diaudit penuh.
         // Q-1/Q-2: jangan taruh Save di menu per-row; jangan hardcode item row yang belum terbukti.
-        // D-ADR008-BAG4-02 (partial): APK PlayqueueFragment.java:213-243 builds
+        // APK PlayqueueFragment.java:213-243 builds
         // the row context menu (title section + conditional actions). Go to
         // artist/album are wired now via openCategoryDetail (same signals as
         // Search); Dequeue/AddTo/Send/Edit/Favourites remain BAG-9 backend.

@@ -38,7 +38,7 @@ constexpr int kTextWidgetArtistSp = 10;    // widget_artist_title_text_size (dip
 // Memuat berkas Android DroidSans.ttf. Bisa ditimpa dengan SONY_MUSIC
 void installApplicationFont();
 QString fontFamily();
-// D-ADR008-DURATION-03: canonical duration formatter, port of APK
+// canonical duration formatter, port of APK
 // StringUtils.formatDuration(int seconds) (StringUtils.java:22-33).
 QString formatDuration(int seconds);
 
