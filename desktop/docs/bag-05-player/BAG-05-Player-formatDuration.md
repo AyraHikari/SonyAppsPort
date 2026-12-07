@@ -6,7 +6,7 @@ Tabel ini mencatat **hanya kode yang diperbaiki** untuk formatting durasi Player
 
 | Nama Fitur | Kode APK | Kode di QT | Keterangan | Status |
 |---|---|---|---|---|
-| Format durasi Player memakai formatter kanonis | [StringUtils.java](../../../SonyMusic/smali/com/sonyericsson/music/common/StringUtils.smali) (formatDuration, baris sekitar 22-33) | [src/ui/player/PlayerView.cpp](../../src/ui/player/PlayerView.cpp#L106-L111), [src/ui/common/SonyTheme.h](../../src/ui/common/SonyTheme.h#L42-L43) | `PlayerView::formatElapsed()` mendelegasikan ke `sony::formatDuration(seconds)` (port kanonis StringUtils) agar perilaku durasi konsisten dengan Queue/Library. | Implemented |
+| Format durasi Player memakai formatter kanonis | [StringUtils.smali](../../../SonyMusic/smali/com/sonyericsson/music/common/StringUtils.smali) | [src/ui/player/PlayerView.cpp](../../src/ui/player/PlayerView.cpp#L106-L111), [src/ui/common/SonyTheme.h](../../src/ui/common/SonyTheme.h#L42-L43) | `PlayerView::formatElapsed()` mendelegasikan ke `sony::formatDuration(seconds)` (port kanonis StringUtils) agar perilaku durasi konsisten dengan Queue/Library. | Implemented |
 
 ## Catatan
 - Status legend: `PASS` = cocok/referensi selaras, `Implemented` = ada di desktop, `Adapted` = adaptasi desktop, `Mismatch` = mismatch diketahui, `Not` = belum ada.
